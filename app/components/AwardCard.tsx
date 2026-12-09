@@ -6,7 +6,10 @@ import { award } from "../lib/profile";
 export default function AwardCard() {
   return (
     <Reveal>
-      <article className="relative overflow-hidden rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-white p-7 dark:border-orange-900 dark:from-orange-950/30 dark:via-stone-950 dark:to-stone-950 sm:p-8">
+      <article
+        id="award"
+        className="relative scroll-mt-24 overflow-hidden rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-white p-7 dark:border-orange-900 dark:from-orange-950/30 dark:via-stone-950 dark:to-stone-950 sm:p-8"
+      >
         <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-orange-100/50 blur-2xl dark:bg-orange-900/20" />
 
         <div className="relative">

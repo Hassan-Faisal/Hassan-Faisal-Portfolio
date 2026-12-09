@@ -39,8 +39,8 @@ export const profile = {
 };
 
 export const stats = [
-  { label: "Award", value: "Best Product & 2nd Place" },
-  { label: "Publications", value: "2 Conference Papers" },
+  { label: "Award", value: "Best Product & 2nd Place", href: "#award" },
+  { label: "Publications", value: "2 Conference Papers", href: "#publications" },
 ];
 
 export const publications = [
@@ -67,9 +67,12 @@ export const publications = [
   },
 ];
 
+import type { ProjectBlueprint } from "./architectures";
+
 export const projects = [
   {
     icon: Bot,
+    architectureId: "multi-agent" as ProjectBlueprint["id"],
     title: "Multi-Agent Support System",
     subtitle: "AI-Powered Customer Support",
     description:
@@ -94,6 +97,7 @@ export const projects = [
   },
   {
     icon: Zap,
+    architectureId: "whatsapp-assistant" as ProjectBlueprint["id"],
     featured: true,
     title: "AI WhatsApp Assistant",
     subtitle: "Small Business Automation",
@@ -111,8 +115,10 @@ export const projects = [
   },
   {
     icon: Network,
+    architectureId: "multi-chat" as ProjectBlueprint["id"],
     title: "Multi-Chat Support Platform",
     subtitle: "Multi-Tenant AI Chatbot",
+    visibility: "Private · Production",
     description:
       "A multi-tenant AI chatbot platform supporting concurrent customer sessions with intelligent routing and context-aware responses.",
     highlights: [
@@ -191,15 +197,16 @@ export const toolkit = [
 export const currentRole = {
   icon: BriefcaseBusiness,
   title: "Associate AI Engineer",
-  previousTitle: "Promoted from AI Apprentice",
+  previousTitle: "AI Apprentice",
+  promotionNote: "Promoted within 6 months",
   place: "Deep Cognitive Solutions",
   location: "Lahore, Pakistan",
   date: "Mar 2026 — Present",
+  startNote: "Started Mar 2026",
   points: [
     "Build AI-powered applications spanning multi-agent systems, RAG pipelines, and LLM integrations",
     "Develop Python automation workflows for business process optimization",
     "Implement and evaluate large-scale AI systems with modern paradigms",
-    "Promoted from AI Apprentice within 6 months based on delivery and impact",
   ],
 };
 

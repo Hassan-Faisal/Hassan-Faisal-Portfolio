@@ -13,7 +13,8 @@ export default function ThemeToggle() {
       onClick={toggle}
       className="grid h-9 w-9 place-items-center rounded-xl border border-stone-200 text-stone-600 transition hover:bg-stone-100 dark:border-stone-700 dark:text-stone-400 dark:hover:bg-stone-800"
     >
-      {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
+      <Moon size={16} className="dark:hidden" aria-hidden="true" />
+      <Sun size={16} className="hidden dark:block" aria-hidden="true" />
     </button>
   );
 }

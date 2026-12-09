@@ -4,13 +4,14 @@ import {
   ExternalLink,
   FileText,
   Github,
-  MapPin,
+  Lock,
 } from "lucide-react";
 
 import SiteNav from "./components/SiteNav";
 import Reveal from "./components/Reveal";
 import AwardCard from "./components/AwardCard";
 import ContactSection from "./components/ContactSection";
+import ProjectArchitecture from "./components/ProjectArchitecture";
 import {
   capabilities,
   currentRole,
@@ -98,16 +99,24 @@ export default function HomePage() {
           </Reveal>
 
           <Reveal delay={320}>
-            <div className="mx-auto mt-14 grid max-w-md grid-cols-2 gap-6 border-t border-stone-200 pt-8 dark:border-stone-800">
-              {stats.map(({ label, value }) => (
-                <div key={label} className="text-center">
+            <div className="mx-auto mt-14 grid max-w-md grid-cols-2 gap-4 border-t border-stone-200 pt-8 dark:border-stone-800">
+              {stats.map(({ label, value, href }) => (
+                <a
+                  key={label}
+                  href={href}
+                  className="group rounded-xl px-3 py-2 text-center no-underline transition hover:bg-stone-50 dark:hover:bg-stone-900"
+                >
                   <p className="font-mono text-[0.65rem] uppercase tracking-widest text-stone-400">
                     {label}
                   </p>
-                  <p className="mt-1.5 text-sm font-semibold text-stone-800 dark:text-stone-200">
+                  <p className="mt-1.5 inline-flex items-center justify-center gap-1 text-sm font-semibold text-stone-800 transition group-hover:text-orange-600 dark:text-stone-200 dark:group-hover:text-orange-400">
                     {value}
+                    <ArrowUpRight
+                      size={13}
+                      className="text-stone-300 transition group-hover:text-orange-500 dark:text-stone-600"
+                    />
                   </p>
-                </div>
+                </a>
               ))}
             </div>
           </Reveal>
@@ -134,9 +143,9 @@ export default function HomePage() {
                   <Reveal key={project.title} delay={i * 100}>
                     <article className="card group overflow-hidden">
                       <div className="p-7 sm:p-9">
-                        <div className="flex items-start justify-between">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="flex items-center gap-3">
-                            <span className="grid h-10 w-10 place-items-center rounded-xl bg-orange-50 text-orange-600 dark:bg-orange-950/50 dark:text-orange-400">
+                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-orange-50 text-orange-600 dark:bg-orange-950/50 dark:text-orange-400">
                               <Icon size={20} />
                             </span>
                             <div>
@@ -148,16 +157,24 @@ export default function HomePage() {
                               </p>
                             </div>
                           </div>
-                          {project.github && (
+                          {project.github ? (
                             <a
                               href={project.github}
                               target="_blank"
                               rel="noreferrer"
-                              className="hidden items-center gap-1.5 rounded-full border border-stone-200 px-3 py-1.5 font-mono text-xs text-stone-500 transition hover:border-orange-300 hover:text-orange-600 dark:border-stone-700 dark:text-stone-400 dark:hover:border-orange-700 dark:hover:text-orange-400 sm:inline-flex"
+                              aria-label={`View ${project.title} source code on GitHub`}
+                              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-stone-200 px-3 py-1.5 font-mono text-xs text-stone-500 transition hover:border-orange-300 hover:text-orange-600 dark:border-stone-700 dark:text-stone-400 dark:hover:border-orange-700 dark:hover:text-orange-400"
                             >
                               <Github size={13} /> Source
                               <ExternalLink size={11} />
                             </a>
+                          ) : (
+                            "visibility" in project &&
+                            project.visibility && (
+                              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 py-1.5 font-mono text-xs text-stone-500 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-400">
+                                <Lock size={12} /> {project.visibility}
+                              </span>
+                            )
                           )}
                         </div>
 
@@ -176,6 +193,11 @@ export default function HomePage() {
                             </li>
                           ))}
                         </ul>
+
+                        <ProjectArchitecture
+                          id={project.architectureId}
+                          defaultOpen={i === 0}
+                        />
 
                         <div className="mt-6 flex flex-wrap gap-1.5">
                           {project.stack.map((s) => (
@@ -278,12 +300,13 @@ export default function HomePage() {
                     href={pub.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="card group flex gap-5 p-6 no-underline transition"
+                    aria-label={`${pub.title} — ${pub.venue}, ${pub.role} (${pub.pages}). View on Google Scholar`}
+                    className="card group flex items-start gap-5 p-6 no-underline transition"
                   >
                     <span className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-orange-50 text-orange-600 dark:bg-orange-950/50 dark:text-orange-400">
                       <Icon size={18} />
                     </span>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <h3 className="font-display text-base font-semibold leading-snug text-stone-800 group-hover:text-orange-600 dark:text-stone-200 dark:group-hover:text-orange-400">
                         {pub.title}
                       </h3>
@@ -298,6 +321,7 @@ export default function HomePage() {
                     </div>
                     <ArrowUpRight
                       size={16}
+                      aria-hidden="true"
                       className="mt-1 shrink-0 text-stone-300 transition group-hover:text-orange-500 dark:text-stone-600"
                     />
                   </a>
@@ -342,32 +366,56 @@ export default function HomePage() {
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-orange-50 text-orange-600 dark:bg-orange-950/50 dark:text-orange-400">
                   <currentRole.icon size={20} />
                 </span>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <h3 className="font-display text-lg font-bold">
-                      {currentRole.title}
-                    </h3>
-                    <span className="font-mono text-xs text-orange-600 dark:text-orange-400">
-                      {currentRole.previousTitle}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <p className="font-display text-lg font-bold text-stone-900 dark:text-stone-100">
+                      {currentRole.place}
+                    </p>
+                    <span className="font-mono text-xs text-stone-400">
+                      {currentRole.date}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-                    {currentRole.place} · {currentRole.location}
+                  <p className="mt-0.5 text-sm text-stone-500 dark:text-stone-400">
+                    {currentRole.location}
                   </p>
-                  <p className="font-mono text-xs text-stone-400">
-                    {currentRole.date}
-                  </p>
-                  <ul className="mt-4 space-y-2">
-                    {currentRole.points.map((p) => (
-                      <li
-                        key={p}
-                        className="flex gap-2.5 text-sm leading-relaxed text-stone-600 dark:text-stone-400"
-                      >
-                        <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-orange-400" />
-                        {p}
-                      </li>
-                    ))}
-                  </ul>
+
+                  {/* Two-step promotion timeline */}
+                  <div className="relative mt-5 space-y-4 pl-5 before:absolute before:bottom-2 before:left-[5px] before:top-2 before:w-px before:bg-stone-200 dark:before:bg-stone-800">
+                    <div className="relative">
+                      <span className="absolute -left-5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-orange-500 dark:border-stone-900" />
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                        <h3 className="font-display text-base font-bold text-stone-900 dark:text-stone-100">
+                          {currentRole.title}
+                        </h3>
+                        <span className="rounded-full border border-orange-200 bg-orange-50 px-2.5 py-0.5 font-mono text-[0.68rem] font-medium text-orange-700 dark:border-orange-900 dark:bg-orange-950/50 dark:text-orange-400">
+                          {currentRole.promotionNote}
+                        </span>
+                      </div>
+                      <ul className="mt-3 space-y-2">
+                        {currentRole.points.map((p) => (
+                          <li
+                            key={p}
+                            className="flex gap-2.5 text-sm leading-relaxed text-stone-600 dark:text-stone-400"
+                          >
+                            <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-orange-400" />
+                            {p}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="relative">
+                      <span className="absolute -left-5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-stone-300 dark:border-stone-900 dark:bg-stone-600" />
+                      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                        <p className="font-display text-sm font-semibold text-stone-700 dark:text-stone-300">
+                          {currentRole.previousTitle}
+                        </p>
+                        <span className="font-mono text-xs text-stone-400">
+                          {currentRole.startNote}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </article>

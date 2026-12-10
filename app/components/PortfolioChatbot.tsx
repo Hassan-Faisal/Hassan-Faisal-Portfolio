@@ -23,6 +23,7 @@ type ChatMessage = {
   role: "user" | "assistant";
   content: string;
   action?: "schedule";
+  defaultTopic?: string;
   citations?: SourceCitation[];
   retrievedTitles?: string[];
   mode?: "gemini" | "local-fallback" | "guardrail";
@@ -35,11 +36,78 @@ type StreamEvent =
       mode: "gemini" | "local-fallback" | "guardrail";
       model?: string;
       action?: "schedule";
+      defaultTopic?: string;
       citations: SourceCitation[];
       retrievedTitles: string[];
     }
+  | {
+      type: "action";
+      action: "schedule";
+      defaultTopic?: string;
+    }
   | { type: "delta"; text: string }
   | { type: "done" };
+
+function renderInlineFormatting(text: string): React.ReactNode[] {
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong
+          key={idx}
+          className="font-semibold text-stone-900 dark:text-stone-100"
+        >
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return (
+        <code
+          key={idx}
+          className="rounded bg-stone-200/80 px-1 py-0.5 font-mono text-[0.68rem] text-stone-800 dark:bg-stone-800 dark:text-stone-200"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return part;
+  });
+}
+
+function FormattedMessage({ content }: { content: string }) {
+  const blocks = content.split(/\n{2,}/);
+  return (
+    <div className="space-y-2">
+      {blocks.map((block, bIdx) => {
+        const lines = block.split("\n").filter((l) => l.trim().length > 0);
+        const isBulletList =
+          lines.length > 0 && lines.every((l) => /^[-*•]\s+/.test(l.trim()));
+
+        if (isBulletList) {
+          return (
+            <ul key={bIdx} className="space-y-1 pl-1">
+              {lines.map((line, lIdx) => (
+                <li key={lIdx} className="flex gap-2">
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-orange-400" />
+                  <span>
+                    {renderInlineFormatting(line.trim().replace(/^[-*•]\s+/, ""))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          );
+        }
+
+        return (
+          <p key={bIdx} className="whitespace-pre-line">
+            {renderInlineFormatting(block)}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
 
 const MEET_TOPICS = [
   "AI Engineering Role",
@@ -70,8 +138,12 @@ function toGoogleCalendarRange(dateStr: string, timeStr: string): string {
   return `${fmt(start)}/${fmt(end)}`;
 }
 
-function ScheduleMeetCard() {
-  const [topic, setTopic] = useState<string>(MEET_TOPICS[0]);
+function ScheduleMeetCard({ defaultTopic }: { defaultTopic?: string }) {
+  const initialTopic =
+    defaultTopic && (MEET_TOPICS as readonly string[]).includes(defaultTopic)
+      ? defaultTopic
+      : MEET_TOPICS[0];
+  const [topic, setTopic] = useState<string>(initialTopic);
   const [date, setDate] = useState<string>(getDefaultDate);
   const [time, setTime] = useState<string>("11:00");
   const [name, setName] = useState<string>("");
@@ -324,8 +396,21 @@ export default function PortfolioChatbot() {
                         ...m,
                         mode: evt.mode,
                         action: evt.action,
+                        defaultTopic: evt.defaultTopic,
                         citations: evt.citations,
                         retrievedTitles: evt.retrievedTitles,
+                      }
+                    : m,
+                ),
+              );
+            } else if (evt.type === "action") {
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantId
+                    ? {
+                        ...m,
+                        action: evt.action,
+                        defaultTopic: evt.defaultTopic ?? m.defaultTopic,
                       }
                     : m,
                 ),
@@ -510,7 +595,11 @@ export default function PortfolioChatbot() {
                     }`}
                   >
                     {msg.content ? (
-                      <div className="whitespace-pre-line">{msg.content}</div>
+                      msg.role === "assistant" ? (
+                        <FormattedMessage content={msg.content} />
+                      ) : (
+                        <div className="whitespace-pre-line">{msg.content}</div>
+                      )
                     ) : (
                       <span className="inline-flex items-center gap-1.5 font-mono text-[0.7rem] text-stone-400">
                         <Loader2 size={12} className="animate-spin" />
@@ -521,7 +610,9 @@ export default function PortfolioChatbot() {
                     {/* Inline Interactive Scheduler */}
                     {msg.role === "assistant" &&
                       !msg.streaming &&
-                      msg.action === "schedule" && <ScheduleMeetCard />}
+                      msg.action === "schedule" && (
+                        <ScheduleMeetCard defaultTopic={msg.defaultTopic} />
+                      )}
 
                     {/* Source Citations */}
                     {msg.role === "assistant" &&

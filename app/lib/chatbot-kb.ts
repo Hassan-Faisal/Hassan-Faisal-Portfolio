@@ -412,6 +412,15 @@ const SCHEDULE_PATTERNS = [
   /\bschedule\s+with\s+hassan\b/i,
 ];
 
+const COMMERCIAL_INTENT_PATTERNS = [
+  /\b(charge|charges|rate|rates|pricing|price|cost|costs|fee|fees|quote|budget|estimate|hourly|retainer|how\s+much)\b/i,
+  /\b(hire|hiring|freelance|contract|contractor|consult|consulting|work\s+with\s+him|work\s+together|collaborate|collaboration|opportunity|opportunities|open\s+to\s+roles|available\s+for)\b/i,
+  /\b(build|develop|create|need)\s+(a|an|me|us|our)?\s*(project|app|chatbot|agent|rag|ai|system|bot|website|mvp)\b/i,
+];
+
+const HIRING_ROLE_PATTERN = /\b(hire|hiring|full[- ]?time|role|roles|job|position|interview|recruiter)\b/i;
+const RESEARCH_TOPIC_PATTERN = /\b(research|paper|co-?author|phd|masters|graduate|academic|collaborat)\b/i;
+
 const STOP_WORDS = new Set([
   "a",
   "an",
@@ -464,6 +473,19 @@ export function isSimpleGreeting(query: string): boolean {
 
 export function detectScheduleIntent(query: string): boolean {
   return SCHEDULE_PATTERNS.some((pattern) => pattern.test(query));
+}
+
+export function detectCommercialOrHiringIntent(query: string): boolean {
+  return COMMERCIAL_INTENT_PATTERNS.some((pattern) => pattern.test(query));
+}
+
+export function inferMeetingTopic(query: string): string {
+  if (RESEARCH_TOPIC_PATTERN.test(query)) return "Research Collaboration";
+  if (HIRING_ROLE_PATTERN.test(query)) return "AI Engineering Role";
+  if (/\b(charge|price|pricing|rate|cost|quote|budget|freelance|contract|project|build|client)\b/i.test(query)) {
+    return "Project / Freelance";
+  }
+  return "Quick Intro Call";
 }
 
 function tokenize(text: string): string[] {

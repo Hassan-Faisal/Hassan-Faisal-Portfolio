@@ -4,22 +4,25 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowUp,
   ArrowUpRight,
+  Calendar,
+  CalendarPlus,
   Loader2,
+  Mail,
+  MessageCircle,
   RotateCcw,
   ShieldCheck,
-  Sparkles,
   X,
 } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 
-import {
-  SUGGESTED_PROMPTS,
-  type SourceCitation,
-} from "../lib/chatbot-kb";
+import { SUGGESTED_PROMPTS, type SourceCitation } from "../lib/chatbot-kb";
+import { profile } from "../lib/profile";
 
 type ChatMessage = {
   id: string;
   role: "user" | "assistant";
   content: string;
+  action?: "schedule";
   citations?: SourceCitation[];
   retrievedTitles?: string[];
   mode?: "gemini" | "local-fallback" | "guardrail";
@@ -31,11 +34,184 @@ type StreamEvent =
       type: "meta";
       mode: "gemini" | "local-fallback" | "guardrail";
       model?: string;
+      action?: "schedule";
       citations: SourceCitation[];
       retrievedTitles: string[];
     }
   | { type: "delta"; text: string }
   | { type: "done" };
+
+const MEET_TOPICS = [
+  "AI Engineering Role",
+  "Project / Freelance",
+  "Research Collaboration",
+  "Quick Intro Call",
+] as const;
+
+function getDefaultDate(): string {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+function toGoogleCalendarRange(dateStr: string, timeStr: string): string {
+  const [y, m, day] = dateStr.split("-").map(Number);
+  const [hh, mm] = timeStr.split(":").map(Number);
+  if (!y || !m || !day || Number.isNaN(hh) || Number.isNaN(mm)) {
+    return "";
+  }
+  const start = new Date(y, m - 1, day, hh, mm);
+  const end = new Date(start.getTime() + 30 * 60 * 1000);
+  const fmt = (dt: Date) =>
+    dt
+      .toISOString()
+      .replace(/[-:]/g, "")
+      .replace(/\.\d{3}Z$/, "Z");
+  return `${fmt(start)}/${fmt(end)}`;
+}
+
+function ScheduleMeetCard() {
+  const [topic, setTopic] = useState<string>(MEET_TOPICS[0]);
+  const [date, setDate] = useState<string>(getDefaultDate);
+  const [time, setTime] = useState<string>("11:00");
+  const [name, setName] = useState<string>("");
+  const [note, setNote] = useState<string>("");
+
+  const visitorLabel = name.trim() || "Visitor";
+  const summaryText = `Meet with Hassan Faisal — ${topic}`;
+  const detailsLines = [
+    `Topic: ${topic}`,
+    `Requested by: ${visitorLabel}`,
+    `Preferred slot: ${date} at ${time} (local time)`,
+    note.trim() ? `Note: ${note.trim()}` : null,
+    "Booked via hassanfaisal.com",
+  ].filter(Boolean);
+  const detailsText = detailsLines.join("\n");
+
+  const datesParam = toGoogleCalendarRange(date, time);
+  const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
+    summaryText,
+  )}${datesParam ? `&dates=${encodeURIComponent(datesParam)}` : ""}&details=${encodeURIComponent(
+    detailsText,
+  )}&add=${encodeURIComponent(profile.email)}`;
+
+  const waMessage = `Hi Hassan! I'd like to schedule a quick 30-min talk.\n• Topic: ${topic}\n• Name: ${visitorLabel}\n• Preferred time: ${date} at ${time}${
+    note.trim() ? `\n• Note: ${note.trim()}` : ""
+  }`;
+  const waUrl = `${profile.phoneHref}?text=${encodeURIComponent(waMessage)}`;
+
+  const mailtoUrl = `mailto:${profile.email}?subject=${encodeURIComponent(
+    summaryText,
+  )}&body=${encodeURIComponent(detailsText)}`;
+
+  return (
+    <div className="mt-2.5 rounded-xl border border-orange-200/80 bg-white p-3 dark:border-orange-900/60 dark:bg-stone-950">
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 font-mono text-[0.64rem] font-semibold uppercase tracking-widest text-orange-600 dark:text-orange-400">
+          <Calendar size={12} /> Schedule a 30-Min Talk
+        </span>
+        <span className="font-mono text-[0.6rem] text-stone-400">
+          PKT / Flexible
+        </span>
+      </div>
+
+      {/* Topic selector */}
+      <div className="mt-2.5 flex flex-wrap gap-1.5">
+        {MEET_TOPICS.map((t) => {
+          const active = topic === t;
+          return (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setTopic(t)}
+              className={`rounded-full border px-2.5 py-1 font-mono text-[0.62rem] transition ${
+                active
+                  ? "border-orange-400 bg-orange-50 font-semibold text-orange-700 dark:border-orange-500 dark:bg-orange-950/60 dark:text-orange-300"
+                  : "border-stone-200 bg-stone-50 text-stone-600 hover:border-stone-300 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-400"
+              }`}
+            >
+              {t}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Date & Time */}
+      <div className="mt-2.5 grid grid-cols-2 gap-2">
+        <label className="block">
+          <span className="font-mono text-[0.6rem] uppercase tracking-wider text-stone-400">
+            Date
+          </span>
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            className="mt-1 w-full rounded-lg border border-stone-200 bg-stone-50 px-2 py-1 font-mono text-[0.7rem] text-stone-800 focus:border-orange-400 focus:outline-none dark:border-stone-800 dark:bg-stone-900 dark:text-stone-200"
+          />
+        </label>
+        <label className="block">
+          <span className="font-mono text-[0.6rem] uppercase tracking-wider text-stone-400">
+            Time
+          </span>
+          <input
+            type="time"
+            value={time}
+            onChange={(e) => setTime(e.target.value)}
+            className="mt-1 w-full rounded-lg border border-stone-200 bg-stone-50 px-2 py-1 font-mono text-[0.7rem] text-stone-800 focus:border-orange-400 focus:outline-none dark:border-stone-800 dark:bg-stone-900 dark:text-stone-200"
+          />
+        </label>
+      </div>
+
+      {/* Optional Name + Note */}
+      <div className="mt-2 grid gap-1.5">
+        <input
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Your name (optional)"
+          aria-label="Your name"
+          className="w-full rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-[0.72rem] text-stone-800 placeholder:text-stone-400 focus:border-orange-400 focus:outline-none dark:border-stone-800 dark:bg-stone-900 dark:text-stone-200"
+        />
+        <input
+          type="text"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Quick note or agenda (optional)"
+          aria-label="Meeting note or agenda"
+          className="w-full rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-[0.72rem] text-stone-800 placeholder:text-stone-400 focus:border-orange-400 focus:outline-none dark:border-stone-800 dark:bg-stone-900 dark:text-stone-200"
+        />
+      </div>
+
+      {/* Confirmation links */}
+      <div className="mt-3 flex flex-col gap-1.5">
+        <a
+          href={gcalUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-orange-500 px-3 py-2 font-display text-xs font-semibold text-white no-underline transition hover:bg-orange-600"
+        >
+          <CalendarPlus size={13} /> Add to Google Calendar (Invites Hassan)
+        </a>
+        <div className="grid grid-cols-2 gap-1.5">
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 font-mono text-[0.68rem] font-medium text-stone-700 no-underline transition hover:border-orange-300 hover:text-orange-600 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-300 dark:hover:border-orange-700 dark:hover:text-orange-400"
+          >
+            <FaWhatsapp size={13} /> WhatsApp
+          </a>
+          <a
+            href={mailtoUrl}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 font-mono text-[0.68rem] font-medium text-stone-700 no-underline transition hover:border-orange-300 hover:text-orange-600 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-300 dark:hover:border-orange-700 dark:hover:text-orange-400"
+          >
+            <Mail size={12} /> Email Invite
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function PortfolioChatbot() {
   const [open, setOpen] = useState(false);
@@ -147,6 +323,7 @@ export default function PortfolioChatbot() {
                     ? {
                         ...m,
                         mode: evt.mode,
+                        action: evt.action,
                         citations: evt.citations,
                         retrievedTitles: evt.retrievedTitles,
                       }
@@ -211,15 +388,15 @@ export default function PortfolioChatbot() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Open Hassan's AI Portfolio Assistant"
+          aria-label="Talk to Hassan — AI Assistant and Meeting Scheduler"
           className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 rounded-full border border-orange-400/30 bg-stone-900 px-4 py-3 font-display text-sm font-semibold text-white shadow-lg shadow-stone-900/20 transition hover:-translate-y-0.5 hover:bg-stone-800 dark:border-orange-500/30 dark:bg-orange-500 dark:text-white dark:shadow-orange-950/40 dark:hover:bg-orange-400"
         >
           <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75 dark:bg-white" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-orange-500 dark:bg-white" />
           </span>
-          <Sparkles size={15} aria-hidden="true" />
-          <span>Ask AI</span>
+          <MessageCircle size={15} aria-hidden="true" />
+          <span>Talk to Hassan</span>
         </button>
       )}
 
@@ -227,26 +404,37 @@ export default function PortfolioChatbot() {
       {open && (
         <section
           role="dialog"
-          aria-label="Hassan Faisal AI Portfolio Assistant"
-          className="fixed bottom-3 right-3 z-50 flex h-[min(600px,calc(100dvh-1.5rem))] w-[min(410px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl shadow-stone-900/15 dark:border-stone-800 dark:bg-stone-950 dark:shadow-black/50 sm:bottom-5 sm:right-5"
+          aria-label="Talk to Hassan — AI Assistant"
+          className="fixed bottom-3 right-3 z-50 flex h-[min(620px,calc(100dvh-1.5rem))] w-[min(420px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl shadow-stone-900/15 dark:border-stone-800 dark:bg-stone-950 dark:shadow-black/50 sm:bottom-5 sm:right-5"
         >
           {/* Header */}
-          <div className="flex items-center justify-between gap-3 border-b border-stone-200 bg-stone-50/90 px-4 py-3 dark:border-stone-800 dark:bg-stone-900/80">
+          <div className="flex items-center justify-between gap-2 border-b border-stone-200 bg-stone-50/90 px-4 py-3 dark:border-stone-800 dark:bg-stone-900/80">
             <div className="flex min-w-0 items-center gap-2.5">
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-orange-500 font-display text-xs font-bold text-white">
                 HF
               </span>
               <div className="min-w-0">
                 <p className="truncate font-display text-sm font-bold text-stone-900 dark:text-stone-100">
-                  Ask Hassan&apos;s AI
+                  Talk to Hassan
                 </p>
                 <p className="truncate font-mono text-[0.65rem] text-stone-500 dark:text-stone-400">
-                  Grounded RAG · Projects &amp; Research
+                  AI Assistant · Ask or Book
                 </p>
               </div>
             </div>
 
             <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                onClick={() => void sendMessage("Schedule a quick meet with Hassan")}
+                disabled={sending}
+                aria-label="Schedule a meet with Hassan"
+                title="Schedule a meet"
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-orange-200 bg-orange-50 px-2 font-mono text-[0.65rem] font-medium text-orange-700 transition hover:bg-orange-100 disabled:opacity-50 dark:border-orange-900 dark:bg-orange-950/50 dark:text-orange-300 dark:hover:bg-orange-950"
+              >
+                <Calendar size={12} />
+                <span className="hidden sm:inline">Book</span>
+              </button>
               {messages.length > 0 && (
                 <button
                   type="button"
@@ -261,7 +449,7 @@ export default function PortfolioChatbot() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Close AI assistant"
+                aria-label="Close Talk to Hassan drawer"
                 className="grid h-8 w-8 place-items-center rounded-lg text-stone-500 transition hover:bg-stone-200/70 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-100"
               >
                 <X size={16} />
@@ -278,13 +466,13 @@ export default function PortfolioChatbot() {
               <div className="space-y-4">
                 <div className="rounded-xl border border-stone-200/90 bg-stone-50/80 p-3.5 dark:border-stone-800 dark:bg-stone-900/60">
                   <p className="text-xs leading-relaxed text-stone-600 dark:text-stone-300">
-                    Hi! I&apos;m grounded strictly in Hassan&apos;s real
-                    portfolio, GitHub architectures, ICNGC 2025 papers, and
-                    resume. Ask anything about his work or hiring availability.
+                    Hey! I represent Hassan Faisal here — ask me who he is, how
+                    he designs production AI systems, what he&apos;s shipped, or
+                    schedule a quick talk with him directly.
                   </p>
                   <p className="mt-2 inline-flex items-center gap-1 font-mono text-[0.62rem] text-orange-600 dark:text-orange-400">
-                    <ShieldCheck size={12} /> Guardrailed · Source-Cited · Zero
-                    Fabrication
+                    <ShieldCheck size={12} /> Grounded in Real Work · Instant
+                    Meet Booking
                   </p>
                 </div>
 
@@ -315,7 +503,7 @@ export default function PortfolioChatbot() {
                   }`}
                 >
                   <div
-                    className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
+                    className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
                       msg.role === "user"
                         ? "rounded-br-sm bg-stone-900 text-white dark:bg-orange-500 dark:text-white"
                         : "rounded-bl-sm border border-stone-200 bg-stone-50/90 text-stone-700 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-200"
@@ -326,9 +514,14 @@ export default function PortfolioChatbot() {
                     ) : (
                       <span className="inline-flex items-center gap-1.5 font-mono text-[0.7rem] text-stone-400">
                         <Loader2 size={12} className="animate-spin" />
-                        Retrieving context…
+                        Thinking…
                       </span>
                     )}
+
+                    {/* Inline Interactive Scheduler */}
+                    {msg.role === "assistant" &&
+                      !msg.streaming &&
+                      msg.action === "schedule" && <ScheduleMeetCard />}
 
                     {/* Source Citations */}
                     {msg.role === "assistant" &&
@@ -337,7 +530,7 @@ export default function PortfolioChatbot() {
                       msg.citations.length > 0 && (
                         <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-stone-200/80 pt-2 dark:border-stone-800">
                           <span className="font-mono text-[0.6rem] uppercase tracking-wider text-stone-400">
-                            Sources:
+                            Links:
                           </span>
                           {msg.citations.map((c) => (
                             <a
@@ -367,7 +560,7 @@ export default function PortfolioChatbot() {
                           ? `Gemini · ${msg.retrievedTitles.slice(0, 2).join(" + ")}`
                           : msg.mode === "guardrail"
                             ? msg.retrievedTitles[0]
-                            : `Grounded KB · ${msg.retrievedTitles[0]}`}
+                            : `Grounded · ${msg.retrievedTitles[0]}`}
                       </p>
                     )}
                 </div>
@@ -396,8 +589,8 @@ export default function PortfolioChatbot() {
                 value={input}
                 maxLength={500}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about projects, RAG, papers, hiring…"
-                aria-label="Ask Hassan's AI assistant a question"
+                placeholder="Ask about Hassan or schedule a meet…"
+                aria-label="Send a message to Talk to Hassan"
                 className="w-full bg-transparent py-1 text-xs text-stone-900 placeholder:text-stone-400 focus:outline-none dark:text-stone-100"
               />
               <button
@@ -414,7 +607,7 @@ export default function PortfolioChatbot() {
               </button>
             </div>
             <div className="mt-1.5 flex items-center justify-between px-1 font-mono text-[0.6rem] text-stone-400">
-              <span>Grounded in Hassan&apos;s portfolio &amp; repos</span>
+              <span>Ask about Hassan or book a 30-min call</span>
               {input.length > 350 && <span>{input.length}/500</span>}
             </div>
           </form>

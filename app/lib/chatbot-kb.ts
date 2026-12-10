@@ -1,3 +1,5 @@
+import { profile } from "./profile";
+
 export type SourceCitation = {
   id: string;
   label: string;
@@ -14,21 +16,22 @@ export type KnowledgeChunk = {
 };
 
 export const SUGGESTED_PROMPTS = [
+  "Who is Hassan and what does he build?",
+  "Schedule a quick meet with Hassan",
   "Walk me through your Multi-Agent Support architecture",
   "What did you win at Comeback Pakistan?",
-  "Tell me about your ICNGC 2025 publications",
-  "Are you open to AI engineering roles?",
 ] as const;
 
 export const KNOWLEDGE_BASE: KnowledgeChunk[] = [
   {
     id: "profile-overview",
-    title: "Profile & Positioning",
+    title: "Who Hassan Is & Engineering Philosophy",
     keywords: [
       "who",
       "hassan",
       "faisal",
       "about",
+      "yourself",
       "bio",
       "summary",
       "overview",
@@ -37,14 +40,23 @@ export const KNOWLEDGE_BASE: KnowledgeChunk[] = [
       "pakistan",
       "introduce",
       "background",
+      "mindset",
+      "philosophy",
+      "why",
+      "standout",
+      "strength",
+      "strengths",
+      "what",
+      "do",
+      "build",
     ],
     content:
-      "Hassan Faisal is an Award-Winning AI Engineer based in Lahore, Pakistan, currently working as an Associate AI Engineer at Deep Cognitive Solutions. He builds production-oriented AI systems — multi-agent architectures, RAG pipelines, and Python automation that run on real infrastructure, not demos.",
+      "Hassan Faisal is an Award-Winning AI Engineer based in Lahore, Pakistan, currently serving as an Associate AI Engineer at Deep Cognitive Solutions. He is known for building AI systems that hold up in production — combining LangGraph multi-agent orchestration, hybrid RAG pipelines, deterministic business guardrails, and measurable evaluation suites rather than fragile prompt demos. Promoted from AI Apprentice within 6 months, winner of Best Product & 2nd Place Overall at Comeback Pakistan (selected among 65 of 1,000+ applicants as Technical Lead), and co-author of 2 peer-reviewed ICNGC 2025 ML conference papers.",
     citation: { id: "profile-overview", label: "Overview", href: "#home" },
   },
   {
-    id: "availability-contact",
-    title: "Availability & Contact",
+    id: "collaboration-hiring",
+    title: "Working With Hassan, Hiring & Consulting",
     keywords: [
       "hire",
       "hiring",
@@ -55,21 +67,55 @@ export const KNOWLEDGE_BASE: KnowledgeChunk[] = [
       "job",
       "contract",
       "freelance",
+      "project",
+      "projects",
+      "client",
+      "business",
+      "startup",
+      "team",
+      "collaborate",
+      "collaboration",
       "graduate",
       "phd",
       "masters",
-      "contact",
-      "email",
-      "whatsapp",
-      "linkedin",
-      "github",
-      "reach",
+      "help",
+      "build",
+      "service",
+      "services",
+      "consult",
+      "consulting",
       "resume",
       "cv",
     ],
     content:
-      "Hassan is open to AI engineering roles, contract work, research collaborations, and graduate opportunities. You can reach him via email at hassan@hassanfaisal.com, LinkedIn (linkedin.com/in/hassan-faisal), GitHub (github.com/Hassan-Faisal), ORCID (0009-0006-1434-894X), WhatsApp ((+92) 315 424 8614), or download his PDF resume directly at /Hassan-Faisal-Resume.pdf.",
-    citation: { id: "availability-contact", label: "Contact", href: "#contact" },
+      `Hassan is open to full-time AI engineering roles, freelance/contract AI builds, research collaborations, and graduate opportunities. Teams and founders work with him to architect multi-agent customer support or internal assistants, production RAG pipelines with citations and evaluation, WhatsApp/business workflow automation, and ML modeling/evaluation systems. You can book a quick talk directly here, email ${profile.email}, message him on WhatsApp (${profile.phone}), connect on LinkedIn (linkedin.com/in/hassan-faisal), or grab his PDF resume at /Hassan-Faisal-Resume.pdf.`,
+    citation: { id: "collaboration-hiring", label: "Contact", href: "#contact" },
+  },
+  {
+    id: "schedule-meeting",
+    title: "Scheduling a Talk or Meeting",
+    keywords: [
+      "schedule",
+      "meeting",
+      "meet",
+      "appointment",
+      "book",
+      "call",
+      "talk",
+      "chat",
+      "calendar",
+      "slot",
+      "interview",
+      "connect",
+      "contact",
+      "email",
+      "whatsapp",
+      "linkedin",
+      "reach",
+    ],
+    content:
+      `You can schedule a talk or meeting with Hassan directly using the interactive booking card in this chat — pick a topic, preferred date and time, and either create a Google Calendar invite directly to ${profile.email} or confirm instantly over WhatsApp (${profile.phone}). Hassan is based in Lahore, Pakistan (PKT / UTC+5) and is flexible for international time zones.`,
+    citation: { id: "schedule-meeting", label: "Contact", href: "#contact" },
   },
   {
     id: "experience-dcs",
@@ -358,6 +404,14 @@ const INJECTION_PATTERNS = [
 const GREETING_PATTERN =
   /^(hi|hello|hey|salam|assalam[\s-]*o[\s-]*alaikum|good\s+(morning|afternoon|evening)|yo|howdy)[!.\s?]*$/i;
 
+const SCHEDULE_PATTERNS = [
+  /\b(appointment|calendly|cal\.com|calendar\s+invite|meeting\s+slot|time\s+slot)\b/i,
+  /\b(fix|book|schedule|set\s*up|arrange|plan)\s+(a|an|me\s+a|our|some)?\s*(quick\s+)?(meet|meeting|call|talk|chat|appointment|session|interview|demo|intro)\b/i,
+  /\b(can\s+we|let'?s|want\s+to|would\s+like\s+to|i'?d\s+like\s+to)\s+(meet|talk|speak|call|hop\s+on\s+a\s+call|jump\s+on\s+a\s+call|schedule)\b/i,
+  /\b(meet|talk|speak)\s+with\s+hassan\b/i,
+  /\bschedule\s+with\s+hassan\b/i,
+];
+
 const STOP_WORDS = new Set([
   "a",
   "an",
@@ -408,6 +462,10 @@ export function isSimpleGreeting(query: string): boolean {
   return GREETING_PATTERN.test(query.trim());
 }
 
+export function detectScheduleIntent(query: string): boolean {
+  return SCHEDULE_PATTERNS.some((pattern) => pattern.test(query));
+}
+
 function tokenize(text: string): string[] {
   return text
     .toLowerCase()
@@ -424,7 +482,7 @@ export function retrieveKnowledge(
   const tokens = tokenize(query);
 
   if (tokens.length === 0) {
-    return { chunks: KNOWLEDGE_BASE.slice(0, 2), topScore: 0 };
+    return { chunks: KNOWLEDGE_BASE.slice(0, 2), topScore: 1 };
   }
 
   const scored = KNOWLEDGE_BASE.map((chunk) => {
@@ -450,7 +508,15 @@ export function retrieveKnowledge(
       }
     }
 
-    // Bonus for multi-word phrase hits
+    if (
+      (normalized.includes("who is hassan") ||
+        normalized.includes("about yourself") ||
+        normalized.includes("who are you") ||
+        normalized.includes("what do you do")) &&
+      chunk.id === "profile-overview"
+    ) {
+      score += 6;
+    }
     if (normalized.includes("multi-agent") && chunk.id === "project-multi-agent") {
       score += 5;
     }
@@ -491,13 +557,18 @@ export function retrieveKnowledge(
 export function buildLocalFallbackAnswer(
   query: string,
   chunks: KnowledgeChunk[],
+  wantsSchedule = false,
 ): string {
+  if (wantsSchedule) {
+    return `I'd love to help you set up a quick talk with Hassan! Pick a topic, date, and time in the booking card below — you can send a Google Calendar invite straight to ${profile.email} or confirm instantly on WhatsApp.`;
+  }
+
   if (isSimpleGreeting(query)) {
-    return "Hi! I'm Hassan's portfolio assistant. Ask me about his Multi-Agent Support System, AI WhatsApp Assistant (TiffinAI), ICNGC 2025 papers, Comeback Pakistan award, tech stack, or availability for AI engineering roles.";
+    return "Hey! I'm Hassan's AI assistant. I can tell you who Hassan is, walk you through his multi-agent and RAG architectures, share his research and Comeback Pakistan award, or help you schedule a quick talk with him. What brings you here today?";
   }
 
   if (chunks.length === 0) {
-    return "I can only answer questions about Hassan Faisal's portfolio — his AI engineering projects, research papers, experience, skills, or how to get in touch. Try asking about his LangGraph architecture, Comeback Pakistan award, or ICNGC 2025 publications.";
+    return "I'm Hassan Faisal's portfolio assistant — I represent Hassan here to talk about who he is, the AI systems he builds (multi-agent workflows, RAG pipelines, automation), his ICNGC 2025 research, or to help you book a call with him. Want to explore his work or schedule a quick meet?";
   }
 
   const primary = chunks[0];

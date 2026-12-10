@@ -232,11 +232,11 @@ export const education = {
   credentials: [
     {
       label: "Degree",
-      url: "https://drive.google.com/file/d/1nCuOvgGHrzcMFf9bbTab_k4qDAEVboxs/view",
+      url: "https://drive.google.com/file/d/1vr3NuCTDwrL71Y5Hw3RSuequXQLjorqN/view?usp=sharing",
     },
     {
       label: "Transcript",
-      url: "https://drive.google.com/file/d/1Z12YQziOfs-GojE8qjh9VAGmukG7RF_C/view",
+      url: "https://drive.google.com/file/d/1vr3NuCTDwrL71Y5Hw3RSuequXQLjorqN/view?usp=sharing",
     },
   ],
 };

@@ -12,6 +12,7 @@ import Reveal from "./components/Reveal";
 import AwardCard from "./components/AwardCard";
 import ContactSection from "./components/ContactSection";
 import ProjectArchitecture from "./components/ProjectArchitecture";
+import PortfolioChatbot from "./components/PortfolioChatbot";
 import {
   capabilities,
   currentRole,
@@ -499,6 +500,7 @@ export default function HomePage() {
       </section>
 
       <ContactSection />
+      <PortfolioChatbot />
     </main>
   );
 }

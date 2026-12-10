@@ -68,7 +68,7 @@ export const KNOWLEDGE_BASE: KnowledgeChunk[] = [
       "cv",
     ],
     content:
-      "Hassan is open to AI engineering roles, contract work, research collaborations, and graduate opportunities. You can reach him via email at iamhassanfaisal@gmail.com, LinkedIn (linkedin.com/in/hassan-faisal), GitHub (github.com/Hassan-Faisal), ORCID (0009-0006-1434-894X), WhatsApp ((+92) 315 424 8614), or download his PDF resume directly at /Hassan-Faisal-Resume.pdf.",
+      "Hassan is open to AI engineering roles, contract work, research collaborations, and graduate opportunities. You can reach him via email at hassan@hassanfaisal.com, LinkedIn (linkedin.com/in/hassan-faisal), GitHub (github.com/Hassan-Faisal), ORCID (0009-0006-1434-894X), WhatsApp ((+92) 315 424 8614), or download his PDF resume directly at /Hassan-Faisal-Resume.pdf.",
     citation: { id: "availability-contact", label: "Contact", href: "#contact" },
   },
   {

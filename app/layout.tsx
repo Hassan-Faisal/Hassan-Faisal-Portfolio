@@ -79,7 +79,7 @@ const personJsonLd = {
   name: "Hassan Faisal",
   jobTitle: "Associate AI Engineer",
   url: SITE_URL,
-  email: "mailto:iamhassanfaisal@gmail.com",
+  email: "mailto:hassan@hassanfaisal.com",
   worksFor: {
     "@type": "Organization",
     name: "Deep Cognitive Solutions",

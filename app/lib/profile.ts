@@ -31,7 +31,7 @@ export const profile = {
   role: "Associate AI Engineer",
   company: "Deep Cognitive Solutions",
   location: "Lahore, Pakistan",
-  email: "iamhassanfaisal@gmail.com",
+  email: "hassan@hassanfaisal.com",
   phone: "(+92) 315 424 8614",
   phoneHref: "https://wa.me/+923154248614",
   linkedin: "https://www.linkedin.com/in/hassan-faisal",

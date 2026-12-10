@@ -23,27 +23,27 @@ Personal engineering portfolio built with **Next.js 16 (App Router)**, **React 1
 
 ```mermaid
 flowchart LR
-  subgraph Client[Browser · React 19]
-    UI[Portfolio Sections +<br/>Architecture Inspector]
-    Chat[Talk to Hassan Drawer<br/>SSE Reader + Meet Card]
+  subgraph Client["Browser · React 19"]
+    UI["Portfolio Sections + Architecture Inspector"]
+    Chat["Talk to Hassan Drawer · SSE Reader + Meet Card"]
   end
 
-  subgraph Next[Next.js 16 App Router]
-    Pages[Static Prerendered Routes<br/>/ · /opengraph-image · /sitemap.xml]
-    API[/api/chat Route Handler<br/>Rate Limit · Guardrails · Intent]
-    KB[Grounded Knowledge Base<br/>Lexical Retriever + Citations]
+  subgraph Next["Next.js 16 App Router"]
+    Pages["Static Routes · / · /opengraph-image · /sitemap.xml"]
+    API["/api/chat Route Handler · Rate Limit · Guardrails · Intent"]
+    KB["Grounded Knowledge Base · Lexical Retriever + Citations"]
   end
 
-  subgraph AI[Google Gemini API]
-    Gemini[gemini-2.5-flash<br/>streamGenerateContent SSE]
+  subgraph AI["Google Gemini API"]
+    Gemini["gemini-2.5-flash · streamGenerateContent SSE"]
   end
 
   UI --> Pages
-  Chat -- POST /api/chat --> API
+  Chat -->|"POST /api/chat"| API
   API --> KB
-  API -- Fenced &lt;knowledge_context&gt; --> Gemini
-  Gemini -- SSE deltas --> API
-  API -- meta + deltas + schedule action --> Chat
+  API -->|"Fenced knowledge_context"| Gemini
+  Gemini -->|"SSE deltas"| API
+  API -->|"meta + deltas + schedule action"| Chat
 ```
 
 ---

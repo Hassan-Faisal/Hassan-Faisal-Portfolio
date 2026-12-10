@@ -232,7 +232,7 @@ export const education = {
   credentials: [
     {
       label: "Degree",
-      url: "https://drive.google.com/file/d/1vr3NuCTDwrL71Y5Hw3RSuequXQLjorqN/view?usp=sharing",
+      url: "https://drive.google.com/file/d/1WJCxyLvhU3s0FitMn8IyzwQtaG2zGlej/view?usp=sharing",
     },
     {
       label: "Transcript",

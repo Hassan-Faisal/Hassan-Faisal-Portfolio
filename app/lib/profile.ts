@@ -93,6 +93,23 @@ export const projects = [
       "Docker",
     ],
     github: "https://github.com/Hassan-Faisal/multi-agent-support-system",
+    screenshots: [
+      {
+        src: "/projects/multi-agent/chat-handoff.png",
+        alt: "Multi-Agent Support System chat showing Billing refunding a duplicate charge and handing off to Orders & shipping",
+        caption: "In-Turn Billing → Orders Handoff",
+      },
+      {
+        src: "/projects/multi-agent/staff-console.png",
+        alt: "Human-in-the-loop staff approval console with a $499 pending refund, open ticket, and audit activity log",
+        caption: "Human Approval Staff Console",
+      },
+      {
+        src: "/projects/multi-agent/chat-dark.png",
+        alt: "Multi-Agent Support System dark mode interface showing live orders and invoices sidebar",
+        caption: "Dark Mode & Account Context",
+      },
+    ],
     featured: true,
   },
   {

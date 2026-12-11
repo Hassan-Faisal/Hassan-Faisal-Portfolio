@@ -12,6 +12,7 @@ import Reveal from "./components/Reveal";
 import AwardCard from "./components/AwardCard";
 import ContactSection from "./components/ContactSection";
 import ProjectArchitecture from "./components/ProjectArchitecture";
+import ProjectGallery from "./components/ProjectGallery";
 import PortfolioChatbot from "./components/PortfolioChatbot";
 import {
   capabilities,
@@ -31,6 +32,12 @@ import {
 export default function HomePage() {
   return (
     <main className="bg-white text-stone-900 dark:bg-stone-950 dark:text-stone-100">
+      <a
+        href="#home"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-orange-500 focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Skip to content
+      </a>
       <SiteNav />
 
       {/* ---- HERO ---- */}
@@ -194,6 +201,15 @@ export default function HomePage() {
                             </li>
                           ))}
                         </ul>
+
+                        {"screenshots" in project &&
+                          Array.isArray(project.screenshots) &&
+                          project.screenshots.length > 0 && (
+                            <ProjectGallery
+                              screenshots={project.screenshots}
+                              projectTitle={project.title}
+                            />
+                          )}
 
                         <ProjectArchitecture
                           id={project.architectureId}

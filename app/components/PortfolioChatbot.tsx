@@ -295,6 +295,26 @@ export default function PortfolioChatbot() {
   const listRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const sendMessageRef = useRef<(rawText: string) => Promise<void>>(async () => {});
+  const messagesRef = useRef<ChatMessage[]>(messages);
+  messagesRef.current = messages;
+
+  useEffect(() => {
+    const onOpenEvent = (event: Event) => {
+      const detail = (event as CustomEvent<{ book?: boolean }>).detail;
+      setOpen(true);
+      if (detail?.book) {
+        const last = messagesRef.current[messagesRef.current.length - 1];
+        if (!(last?.role === "assistant" && last.action === "schedule")) {
+          window.setTimeout(() => {
+            void sendMessageRef.current("Schedule a quick meet with Hassan");
+          }, 60);
+        }
+      }
+    };
+    window.addEventListener("open-talk-to-hassan", onOpenEvent);
+    return () => window.removeEventListener("open-talk-to-hassan", onOpenEvent);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -450,6 +470,7 @@ export default function PortfolioChatbot() {
       setSending(false);
     }
   };
+  sendMessageRef.current = sendMessage;
 
   const resetChat = () => {
     abortRef.current?.abort();

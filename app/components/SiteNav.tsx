@@ -16,11 +16,18 @@ const navItems = [
 
 export default function SiteNav() {
   const [scrolled, setScrolled] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(navItems[0].id);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(docHeight > 0 ? Math.min(100, Math.max(0, (y / docHeight) * 100)) : 0);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -121,6 +128,16 @@ export default function SiteNav() {
             Get in touch
           </a>
         </div>
+      </div>
+      {/* Subtle scroll progress hairline */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-transparent"
+      >
+        <div
+          className="h-full bg-gradient-to-r from-orange-500 to-amber-500 transition-[width] duration-100 ease-out"
+          style={{ width: `${progress}%` }}
+        />
       </div>
     </header>
   );

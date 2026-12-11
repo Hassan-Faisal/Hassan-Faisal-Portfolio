@@ -1,4 +1,16 @@
-import { ArrowUpRight, Github, Linkedin, Mail, ScrollText } from "lucide-react";
+"use client";
+
+import { useState } from "react";
+import {
+  ArrowUpRight,
+  Calendar,
+  Check,
+  Copy,
+  Github,
+  Linkedin,
+  Mail,
+  ScrollText,
+} from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { SiOrcid } from "react-icons/si";
 
@@ -6,6 +18,26 @@ import Reveal from "./Reveal";
 import { documents, GITHUB_URL, ORCID_URL, profile } from "../lib/profile";
 
 export default function ContactSection() {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyEmail = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard blocked in non-secure context; fallback silently
+    }
+  };
+
+  const openScheduleModal = () => {
+    window.dispatchEvent(
+      new CustomEvent("open-talk-to-hassan", { detail: { book: true } }),
+    );
+  };
+
   const channels = [
     {
       href: `mailto:${profile.email}`,
@@ -13,6 +45,7 @@ export default function ContactSection() {
       label: "Email",
       value: profile.email,
       external: false,
+      copyable: true,
     },
     {
       href: GITHUB_URL,
@@ -20,6 +53,7 @@ export default function ContactSection() {
       label: "GitHub",
       value: "Code & projects",
       external: true,
+      copyable: false,
     },
     {
       href: ORCID_URL,
@@ -27,6 +61,7 @@ export default function ContactSection() {
       label: "ORCID",
       value: "Research record",
       external: true,
+      copyable: false,
     },
     {
       href: profile.linkedin,
@@ -34,6 +69,7 @@ export default function ContactSection() {
       label: "LinkedIn",
       value: "Let's connect",
       external: true,
+      copyable: false,
     },
     {
       href: profile.phoneHref,
@@ -41,6 +77,7 @@ export default function ContactSection() {
       label: "WhatsApp",
       value: profile.phone,
       external: true,
+      copyable: false,
     },
     {
       href: documents.resume.href,
@@ -48,6 +85,7 @@ export default function ContactSection() {
       label: "Resume",
       value: "Download PDF",
       external: true,
+      copyable: false,
     },
   ];
 
@@ -66,32 +104,82 @@ export default function ContactSection() {
             Open to AI engineering roles, contract work, research
             collaborations, and graduate opportunities.
           </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={openScheduleModal}
+              className="btn-primary"
+            >
+              <Calendar size={15} /> Schedule a 30-min call
+            </button>
+          </div>
         </Reveal>
 
         <div className="mx-auto mt-10 grid max-w-4xl gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {channels.map(({ href, icon, label, value, external }, i) => (
-            <Reveal key={label} delay={i * 60}>
-              <a
-                href={href}
-                {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-                className="card group flex items-center gap-4 p-5 text-left no-underline"
-              >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-orange-50 text-orange-600 transition group-hover:bg-orange-100 dark:bg-orange-950/50 dark:text-orange-400 dark:group-hover:bg-orange-950">
-                  {icon}
-                </span>
-                <div className="min-w-0">
-                  <p className="font-display text-sm font-semibold text-stone-800 dark:text-stone-200">
-                    {label}
-                  </p>
-                  <p className="truncate text-xs text-stone-400">{value}</p>
+          {channels.map(
+            ({ href, icon, label, value, external, copyable }, i) => (
+              <Reveal key={label} delay={i * 60}>
+                <div className="card group flex items-center gap-3 p-5 text-left">
+                  <a
+                    href={href}
+                    {...(external
+                      ? { target: "_blank", rel: "noreferrer" }
+                      : {})}
+                    className="flex min-w-0 flex-1 items-center gap-4 no-underline"
+                  >
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-orange-50 text-orange-600 transition group-hover:bg-orange-100 dark:bg-orange-950/50 dark:text-orange-400 dark:group-hover:bg-orange-950">
+                      {icon}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-display text-sm font-semibold text-stone-800 dark:text-stone-200">
+                        {label}
+                      </p>
+                      <p className="truncate text-xs text-stone-400">{value}</p>
+                    </div>
+                  </a>
+
+                  {copyable ? (
+                    <button
+                      type="button"
+                      onClick={(e) => void handleCopyEmail(e)}
+                      aria-label={
+                        copied
+                          ? "Email copied to clipboard"
+                          : `Copy ${profile.email} to clipboard`
+                      }
+                      title={copied ? "Copied!" : "Copy email"}
+                      className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 font-mono text-[0.65rem] transition ${
+                        copied
+                          ? "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+                          : "border-stone-200 bg-stone-50 text-stone-500 hover:border-orange-300 hover:text-orange-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-400 dark:hover:border-orange-700 dark:hover:text-orange-400"
+                      }`}
+                    >
+                      {copied ? (
+                        <>
+                          <Check size={12} /> Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={12} /> Copy
+                        </>
+                      )}
+                    </button>
+                  ) : (
+                    <a
+                      href={href}
+                      {...(external
+                        ? { target: "_blank", rel: "noreferrer" }
+                        : {})}
+                      aria-label={`Open ${label}`}
+                      className="shrink-0 text-stone-300 transition group-hover:text-orange-500 dark:text-stone-600"
+                    >
+                      <ArrowUpRight size={14} />
+                    </a>
+                  )}
                 </div>
-                <ArrowUpRight
-                  size={14}
-                  className="ml-auto shrink-0 text-stone-300 transition group-hover:text-orange-500 dark:text-stone-600"
-                />
-              </a>
-            </Reveal>
-          ))}
+              </Reveal>
+            ),
+          )}
         </div>
 
         <footer className="mt-16 flex flex-col items-center justify-between gap-3 border-t border-stone-200 pt-6 text-xs text-stone-400 dark:border-stone-800 sm:flex-row">

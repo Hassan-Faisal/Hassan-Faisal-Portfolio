@@ -165,25 +165,39 @@ export default function HomePage() {
                               </p>
                             </div>
                           </div>
-                          {project.github ? (
-                            <a
-                              href={project.github}
-                              target="_blank"
-                              rel="noreferrer"
-                              aria-label={`View ${project.title} source code on GitHub`}
-                              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-stone-200 px-3 py-1.5 font-mono text-xs text-stone-500 transition hover:border-orange-300 hover:text-orange-600 dark:border-stone-700 dark:text-stone-400 dark:hover:border-orange-700 dark:hover:text-orange-400"
-                            >
-                              <Github size={13} /> Source
-                              <ExternalLink size={11} />
-                            </a>
-                          ) : (
-                            "visibility" in project &&
-                            project.visibility && (
-                              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 py-1.5 font-mono text-xs text-stone-500 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-400">
-                                <Lock size={12} /> {project.visibility}
-                              </span>
-                            )
-                          )}
+                          <div className="flex flex-wrap items-center gap-2">
+                            {"demo" in project && project.demo && (
+                              <a
+                                href={project.demo}
+                                target="_blank"
+                                rel="noreferrer"
+                                aria-label={`Open live demo for ${project.title}`}
+                                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-orange-300 bg-orange-50 px-3 py-1.5 font-mono text-xs font-medium text-orange-700 transition hover:bg-orange-100 dark:border-orange-800 dark:bg-orange-950/60 dark:text-orange-300 dark:hover:bg-orange-950"
+                              >
+                                Live Demo
+                                <ArrowUpRight size={12} />
+                              </a>
+                            )}
+                            {project.github ? (
+                              <a
+                                href={project.github}
+                                target="_blank"
+                                rel="noreferrer"
+                                aria-label={`View ${project.title} source code on GitHub`}
+                                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-stone-200 px-3 py-1.5 font-mono text-xs text-stone-500 transition hover:border-orange-300 hover:text-orange-600 dark:border-stone-700 dark:text-stone-400 dark:hover:border-orange-700 dark:hover:text-orange-400"
+                              >
+                                <Github size={13} /> Source
+                                <ExternalLink size={11} />
+                              </a>
+                            ) : (
+                              "visibility" in project &&
+                              project.visibility && (
+                                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 py-1.5 font-mono text-xs text-stone-500 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-400">
+                                  <Lock size={12} /> {project.visibility}
+                                </span>
+                              )
+                            )}
+                          </div>
                         </div>
 
                         <p className="mt-5 leading-relaxed text-stone-600 dark:text-stone-400">

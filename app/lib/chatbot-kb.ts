@@ -201,11 +201,12 @@ export const KNOWLEDGE_BASE: KnowledgeChunk[] = [
       "orders",
     ],
     content:
-      "Multi-Agent Support System (github.com/Hassan-Faisal/multi-agent-support-system) is a production-grade LangGraph customer support system built with FastAPI, OpenAI, PostgreSQL + pgvector, React, and Docker. Dependencies point inward (api → agents → services → domain → db/rag). Turns stream via SSE background queues with 409 concurrency locks. A pre-LLM guard node redacts Luhn/SSN/IBAN PII and blocks prompt injections with zero LLM calls. A small-model structured JSON triage router routes across 4 specialists (billing, technical, orders, escalation) with in-turn transfer_to_* handoffs and step/handoff caps. Retrieval fuses pgvector HNSW cosine top-20 and Postgres GIN tsvector top-20 via RRF (k=60, ≤2 chunks/doc, top-4 fenced in <search_results>). Business policies live in pure Python code with Postgres row locks; refunds >$50 auto-create pending staff approval tickets. Verified with 86 Postgres tests (92% coverage), 22 behavioral agent evals, 22 retrieval evals (Recall@3 91%, MRR 0.81 offline), and 6 ADRs.",
+      "Multi-Agent Support System (live interactive demo at https://multi-agent-support-system.vercel.app with 1-click demo accounts; code at github.com/Hassan-Faisal/multi-agent-support-system) is a production-grade LangGraph customer support system built with FastAPI, Gemini/OpenAI, PostgreSQL + pgvector, React, and Docker. Dependencies point inward (api → agents → services → domain → db/rag). Turns stream via SSE background queues with 409 concurrency locks. A pre-LLM guard node redacts Luhn/SSN/IBAN PII and blocks prompt injections with zero LLM calls. A small-model structured JSON triage router routes across 4 specialists (billing, technical, orders, escalation) with in-turn transfer_to_* handoffs and step/handoff caps. Retrieval fuses pgvector HNSW cosine top-20 and Postgres GIN tsvector top-20 via RRF (k=60, ≤2 chunks/doc, top-4 fenced in <search_results>). Business policies live in pure Python code with Postgres row locks; refunds >$50 auto-create pending staff approval tickets. Verified with 86 Postgres tests (92% coverage), 22 behavioral agent evals, 22 retrieval evals (Recall@3 91%, MRR 0.81 offline), and 6 ADRs.",
     citation: {
       id: "project-multi-agent",
-      label: "Multi-Agent Support System",
-      href: "#projects",
+      label: "Live Demo · Multi-Agent",
+      href: "https://multi-agent-support-system.vercel.app",
+      external: true,
     },
   },
   {

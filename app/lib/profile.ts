@@ -93,6 +93,7 @@ export const projects = [
       "Docker",
     ],
     github: "https://github.com/Hassan-Faisal/multi-agent-support-system",
+    demo: "https://multi-agent-support-system.vercel.app",
     screenshots: [
       {
         src: "/projects/multi-agent/chat-handoff.png",

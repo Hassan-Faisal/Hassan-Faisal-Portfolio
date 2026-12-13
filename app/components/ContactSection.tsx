@@ -15,6 +15,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import { SiOrcid } from "react-icons/si";
 
 import Reveal from "./Reveal";
+import { trackEvent } from "../lib/analytics";
 import { documents, GITHUB_URL, ORCID_URL, profile } from "../lib/profile";
 
 export default function ContactSection() {
@@ -26,6 +27,7 @@ export default function ContactSection() {
     try {
       await navigator.clipboard.writeText(profile.email);
       setCopied(true);
+      trackEvent("email_copy", { location: "contact" });
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
       // Clipboard blocked in non-secure context; fallback silently
@@ -33,9 +35,19 @@ export default function ContactSection() {
   };
 
   const openScheduleModal = () => {
+    trackEvent("chatbot_open", { source: "contact_cta", book: true });
     window.dispatchEvent(
       new CustomEvent("open-talk-to-hassan", { detail: { book: true } }),
     );
+  };
+
+  const trackChannelClick = (label: string) => {
+    const channel = label.toLowerCase();
+    if (channel === "resume") {
+      trackEvent("resume_click", { location: "contact" });
+    } else {
+      trackEvent("contact_link_click", { channel, location: "contact" });
+    }
   };
 
   const channels = [
@@ -122,6 +134,7 @@ export default function ContactSection() {
                 <div className="card group flex items-center gap-3 p-5 text-left">
                   <a
                     href={href}
+                    onClick={() => trackChannelClick(label)}
                     {...(external
                       ? { target: "_blank", rel: "noreferrer" }
                       : {})}
@@ -167,6 +180,7 @@ export default function ContactSection() {
                   ) : (
                     <a
                       href={href}
+                      onClick={() => trackChannelClick(label)}
                       {...(external
                         ? { target: "_blank", rel: "noreferrer" }
                         : {})}

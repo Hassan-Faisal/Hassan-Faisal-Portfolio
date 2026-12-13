@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Expand, Images, X } from "lucide-react";
+import { trackEvent } from "../lib/analytics";
 
 export type ProjectScreenshot = {
   src: string;
@@ -59,7 +60,13 @@ export default function ProjectGallery({
           <button
             key={shot.src}
             type="button"
-            onClick={() => setActiveIndex(idx)}
+            onClick={() => {
+              setActiveIndex(idx);
+              trackEvent("gallery_lightbox_open", {
+                project: projectTitle,
+                slide: shot.caption,
+              });
+            }}
             aria-label={`Inspect ${projectTitle} screenshot: ${shot.caption}`}
             className="group overflow-hidden rounded-xl border border-stone-200 bg-stone-50 text-left transition hover:border-orange-300 hover:shadow-md dark:border-stone-800 dark:bg-stone-950 dark:hover:border-orange-700"
           >

@@ -15,6 +15,7 @@ import {
   type ArchitectureNode,
   type ProjectBlueprint,
 } from "../lib/architectures";
+import { trackEvent } from "../lib/analytics";
 
 type ProjectArchitectureProps = {
   id: ProjectBlueprint["id"];
@@ -38,7 +39,11 @@ export default function ProjectArchitecture({
       {/* Header / Toggle */}
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          const next = !open;
+          setOpen(next);
+          trackEvent("architecture_toggle", { project: id, open: next });
+        }}
         aria-expanded={open}
         className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-stone-100/70 dark:hover:bg-stone-900/60"
       >
@@ -131,7 +136,13 @@ export default function ProjectArchitecture({
                         <button
                           key={node.id}
                           type="button"
-                          onClick={() => setSelectedId(node.id)}
+                          onClick={() => {
+                            setSelectedId(node.id);
+                            trackEvent("architecture_inspect", {
+                              project: id,
+                              node: node.label,
+                            });
+                          }}
                           aria-pressed={isActive}
                           className={`group flex flex-col rounded-lg border p-2.5 text-left transition ${
                             isActive

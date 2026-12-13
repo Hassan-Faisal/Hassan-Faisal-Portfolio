@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import GoogleAnalytics from "./components/GoogleAnalytics";
 import ThemeProvider from "./components/ThemeProvider";
 import "./globals.css";
 
@@ -136,6 +137,7 @@ export default function RootLayout({
       <body className="bg-white font-sans text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100">
         <ThemeProvider>{children}</ThemeProvider>
         <Analytics />
+        <GoogleAnalytics />
       </body>
     </html>
   );

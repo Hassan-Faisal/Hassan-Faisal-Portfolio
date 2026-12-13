@@ -91,6 +91,8 @@ export default function HomePage() {
                 href={documents.resume.href}
                 target="_blank"
                 rel="noreferrer"
+                data-ga-event="resume_click"
+                data-ga-location="hero"
                 className="btn-secondary"
               >
                 <FileText size={16} /> Resume
@@ -99,6 +101,9 @@ export default function HomePage() {
                 href={GITHUB_URL}
                 target="_blank"
                 rel="noreferrer"
+                data-ga-event="social_click"
+                data-ga-label="github"
+                data-ga-location="hero"
                 className="btn-secondary"
               >
                 <Github size={16} /> GitHub
@@ -171,6 +176,8 @@ export default function HomePage() {
                                 href={project.demo}
                                 target="_blank"
                                 rel="noreferrer"
+                                data-ga-event="live_demo_click"
+                                data-ga-label={project.title}
                                 aria-label={`Open live demo for ${project.title}`}
                                 className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-orange-300 bg-orange-50 px-3 py-1.5 font-mono text-xs font-medium text-orange-700 transition hover:bg-orange-100 dark:border-orange-800 dark:bg-orange-950/60 dark:text-orange-300 dark:hover:bg-orange-950"
                               >
@@ -183,6 +190,8 @@ export default function HomePage() {
                                 href={project.github}
                                 target="_blank"
                                 rel="noreferrer"
+                                data-ga-event="project_source_click"
+                                data-ga-label={project.title}
                                 aria-label={`View ${project.title} source code on GitHub`}
                                 className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-stone-200 px-3 py-1.5 font-mono text-xs text-stone-500 transition hover:border-orange-300 hover:text-orange-600 dark:border-stone-700 dark:text-stone-400 dark:hover:border-orange-700 dark:hover:text-orange-400"
                               >
@@ -331,6 +340,8 @@ export default function HomePage() {
                     href={pub.url}
                     target="_blank"
                     rel="noreferrer"
+                    data-ga-event="publication_click"
+                    data-ga-label={pub.title}
                     aria-label={`${pub.title} — ${pub.venue}, ${pub.role} (${pub.pages}). View on Google Scholar`}
                     className="card group flex items-start gap-5 p-6 no-underline transition"
                   >
@@ -367,6 +378,9 @@ export default function HomePage() {
                 href={SCHOLAR_URL}
                 target="_blank"
                 rel="noreferrer"
+                data-ga-event="social_click"
+                data-ga-label="google_scholar"
+                data-ga-location="publications"
                 className="inline-flex items-center gap-2 font-mono text-sm text-stone-500 transition hover:text-orange-600 dark:text-stone-400 dark:hover:text-orange-400"
               >
                 View on Google Scholar <ExternalLink size={14} />
@@ -515,6 +529,8 @@ export default function HomePage() {
                         href={c.url}
                         target="_blank"
                         rel="noreferrer"
+                        data-ga-event="credential_click"
+                        data-ga-label={c.label}
                         className="inline-flex items-center gap-1.5 font-mono text-xs text-orange-600 transition hover:text-orange-700 dark:text-orange-400 dark:hover:text-orange-300"
                       >
                         <FileText size={12} /> Verify {c.label}

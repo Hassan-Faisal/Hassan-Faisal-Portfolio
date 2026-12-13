@@ -114,7 +114,7 @@ export const KNOWLEDGE_BASE: KnowledgeChunk[] = [
       "reach",
     ],
     content:
-      `You can schedule a talk or meeting with Hassan directly using the interactive booking card in this chat — pick a topic, preferred date and time, and either create a Google Calendar invite directly to ${profile.email} or confirm instantly over WhatsApp (${profile.phone}). Hassan is based in Lahore, Pakistan (PKT / UTC+5) and is flexible for international time zones.`,
+      `You can schedule a 30-minute talk or meeting with Hassan directly using the interactive Calendly-style booking card in this chat. Hassan's available hours are Monday–Friday 8:00 PM – 11:00 PM PKT and Saturday–Sunday 1:00 PM – 11:00 PM PKT (UTC+5). Pick an open slot to send a Google Calendar invite straight to ${profile.email} or confirm instantly over WhatsApp (${profile.phone}).`,
     citation: { id: "schedule-meeting", label: "Contact", href: "#contact" },
   },
   {
@@ -583,7 +583,7 @@ export function buildLocalFallbackAnswer(
   wantsSchedule = false,
 ): string {
   if (wantsSchedule) {
-    return `I'd love to help you set up a quick talk with Hassan! Pick a topic, date, and time in the booking card below — you can send a Google Calendar invite straight to ${profile.email} or confirm instantly on WhatsApp.`;
+    return `I'd love to set up a 30-minute talk with Hassan! Pick an open slot below (Mon–Fri 8–11 PM PKT · Sat–Sun 1–11 PM PKT) to send a Google Calendar invite to ${profile.email} or confirm on WhatsApp.`;
   }
 
   if (isSimpleGreeting(query)) {

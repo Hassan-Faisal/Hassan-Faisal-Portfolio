@@ -62,11 +62,16 @@ export default function SiteNav() {
       <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2.5 font-display text-base font-bold tracking-tight text-stone-900 dark:text-white"
+          className="group flex shrink-0 items-center gap-2.5 font-display text-base font-bold tracking-tight text-stone-900 dark:text-white"
         >
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-orange-500 text-sm font-bold text-white">
-            HF
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/avatar.png"
+            alt="Hassan Faisal"
+            width={34}
+            height={34}
+            className="h-8 w-8 rounded-full border border-orange-300/80 object-cover shadow-sm transition group-hover:scale-105 group-hover:border-orange-500 dark:border-orange-700/80"
+          />
           <span className="hidden sm:inline">Hassan Faisal</span>
         </Link>
 

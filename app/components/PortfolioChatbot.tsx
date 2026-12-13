@@ -116,19 +116,99 @@ const MEET_TOPICS = [
   "Quick Intro Call",
 ] as const;
 
-function getDefaultDate(): string {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  return d.toISOString().slice(0, 10);
+type AvailableDay = {
+  iso: string;
+  shortLabel: string;
+  fullLabel: string;
+  windowLabel: string;
+  slots: { value: string; label: string }[];
+};
+
+const PKT_OFFSET_MS = 5 * 60 * 60 * 1000;
+const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+const MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+function format12Hour(hour24: number, minute: number): string {
+  const period = hour24 >= 12 ? "PM" : "AM";
+  const h = hour24 % 12 === 0 ? 12 : hour24 % 12;
+  return `${h}:${String(minute).padStart(2, "0")} ${period}`;
 }
 
-function toGoogleCalendarRange(dateStr: string, timeStr: string): string {
-  const [y, m, day] = dateStr.split("-").map(Number);
-  const [hh, mm] = timeStr.split(":").map(Number);
-  if (!y || !m || !day || Number.isNaN(hh) || Number.isNaN(mm)) {
-    return "";
+function buildAvailableDays(): AvailableDay[] {
+  const nowUtcMs = Date.now();
+  const minBookableMs = nowUtcMs + 60 * 60 * 1000; // at least 1 hour notice
+  const nowPkt = new Date(nowUtcMs + PKT_OFFSET_MS);
+  const startUtcDate = Date.UTC(
+    nowPkt.getUTCFullYear(),
+    nowPkt.getUTCMonth(),
+    nowPkt.getUTCDate(),
+  );
+
+  const days: AvailableDay[] = [];
+  for (let offset = 0; offset < 14; offset += 1) {
+    const d = new Date(startUtcDate + offset * 24 * 60 * 60 * 1000);
+    const yyyy = d.getUTCFullYear();
+    const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(d.getUTCDate()).padStart(2, "0");
+    const iso = `${yyyy}-${mm}-${dd}`;
+    const dow = d.getUTCDay(); // 0=Sun .. 6=Sat
+    const isWeekend = dow === 0 || dow === 6;
+
+    // Mon–Fri: 8:00 PM – 11:00 PM PKT (last 30-min slot starts 22:30)
+    // Sat–Sun: 1:00 PM – 11:00 PM PKT (last 30-min slot starts 22:30)
+    const startHour = isWeekend ? 13 : 20;
+    const endHour = 23;
+    const slots: { value: string; label: string }[] = [];
+
+    for (let h = startHour; h < endHour; h += 1) {
+      for (const m of [0, 30]) {
+        const hhStr = String(h).padStart(2, "0");
+        const mmStr = String(m).padStart(2, "0");
+        const slotUtcMs = Date.parse(`${iso}T${hhStr}:${mmStr}:00+05:00`);
+        if (slotUtcMs >= minBookableMs) {
+          slots.push({
+            value: `${hhStr}:${mmStr}`,
+            label: format12Hour(h, m),
+          });
+        }
+      }
+    }
+
+    if (slots.length > 0) {
+      const dayTag =
+        offset === 0
+          ? "Today"
+          : offset === 1
+            ? "Tomorrow"
+            : `${DAY_NAMES[dow]} ${d.getUTCDate()}`;
+      days.push({
+        iso,
+        shortLabel: dayTag,
+        fullLabel: `${DAY_NAMES[dow]}, ${MONTH_NAMES[d.getUTCMonth()]} ${d.getUTCDate()}`,
+        windowLabel: isWeekend ? "1–11 PM PKT" : "8–11 PM PKT",
+        slots,
+      });
+    }
   }
-  const start = new Date(y, m - 1, day, hh, mm);
+  return days;
+}
+
+function toGoogleCalendarRangePkt(dateStr: string, timeStr: string): string {
+  const start = new Date(`${dateStr}T${timeStr}:00+05:00`);
+  if (Number.isNaN(start.getTime())) return "";
   const end = new Date(start.getTime() + 30 * 60 * 1000);
   const fmt = (dt: Date) =>
     dt
@@ -138,36 +218,76 @@ function toGoogleCalendarRange(dateStr: string, timeStr: string): string {
   return `${fmt(start)}/${fmt(end)}`;
 }
 
+function formatVisitorLocalHint(dateStr: string, timeStr: string): string | null {
+  try {
+    const start = new Date(`${dateStr}T${timeStr}:00+05:00`);
+    if (Number.isNaN(start.getTime())) return null;
+    // Skip redundant hint if visitor is already in PKT (UTC+5 -> getTimezoneOffset === -300)
+    if (start.getTimezoneOffset() === -300) return null;
+    return start.toLocaleTimeString([], {
+      hour: "numeric",
+      minute: "2-digit",
+      timeZoneName: "short",
+    });
+  } catch {
+    return null;
+  }
+}
+
 function ScheduleMeetCard({ defaultTopic }: { defaultTopic?: string }) {
+  const days = buildAvailableDays();
   const initialTopic =
     defaultTopic && (MEET_TOPICS as readonly string[]).includes(defaultTopic)
       ? defaultTopic
       : MEET_TOPICS[0];
   const [topic, setTopic] = useState<string>(initialTopic);
-  const [date, setDate] = useState<string>(getDefaultDate);
-  const [time, setTime] = useState<string>("11:00");
+  const [selectedDayIso, setSelectedDayIso] = useState<string>(
+    days[0]?.iso ?? "",
+  );
+  const activeDay =
+    days.find((d) => d.iso === selectedDayIso) ?? days[0];
+  const [selectedSlot, setSelectedSlot] = useState<string>(
+    activeDay?.slots[0]?.value ?? "20:00",
+  );
   const [name, setName] = useState<string>("");
   const [note, setNote] = useState<string>("");
 
+  const currentSlot =
+    activeDay?.slots.find((s) => s.value === selectedSlot) ??
+    activeDay?.slots[0] ?? { value: "20:00", label: "8:00 PM" };
+
+  const handleSelectDay = (day: AvailableDay) => {
+    setSelectedDayIso(day.iso);
+    if (!day.slots.some((s) => s.value === selectedSlot)) {
+      setSelectedSlot(day.slots[0]?.value ?? "20:00");
+    }
+  };
+
   const visitorLabel = name.trim() || "Visitor";
+  const dateLabel = activeDay ? activeDay.fullLabel : selectedDayIso;
+  const localHint = activeDay
+    ? formatVisitorLocalHint(activeDay.iso, currentSlot.value)
+    : null;
   const summaryText = `Meet with Hassan Faisal — ${topic}`;
   const detailsLines = [
     `Topic: ${topic}`,
     `Requested by: ${visitorLabel}`,
-    `Preferred slot: ${date} at ${time} (local time)`,
+    `Scheduled slot: ${dateLabel} at ${currentSlot.label} PKT (30 min)`,
     note.trim() ? `Note: ${note.trim()}` : null,
     "Booked via hassanfaisal.com",
   ].filter(Boolean);
   const detailsText = detailsLines.join("\n");
 
-  const datesParam = toGoogleCalendarRange(date, time);
+  const datesParam = activeDay
+    ? toGoogleCalendarRangePkt(activeDay.iso, currentSlot.value)
+    : "";
   const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
     summaryText,
   )}${datesParam ? `&dates=${encodeURIComponent(datesParam)}` : ""}&details=${encodeURIComponent(
     detailsText,
   )}&add=${encodeURIComponent(profile.email)}`;
 
-  const waMessage = `Hi Hassan! I'd like to schedule a quick 30-min talk.\n• Topic: ${topic}\n• Name: ${visitorLabel}\n• Preferred time: ${date} at ${time}${
+  const waMessage = `Hi Hassan! I'd like to schedule a 30-min talk.\n• Topic: ${topic}\n• Name: ${visitorLabel}\n• Slot: ${dateLabel} at ${currentSlot.label} PKT${
     note.trim() ? `\n• Note: ${note.trim()}` : ""
   }`;
   const waUrl = `${profile.phoneHref}?text=${encodeURIComponent(waMessage)}`;
@@ -178,12 +298,12 @@ function ScheduleMeetCard({ defaultTopic }: { defaultTopic?: string }) {
 
   return (
     <div className="mt-2.5 rounded-xl border border-orange-200/80 bg-white p-3 dark:border-orange-900/60 dark:bg-stone-950">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-1.5">
         <span className="inline-flex items-center gap-1.5 font-mono text-[0.64rem] font-semibold uppercase tracking-widest text-orange-600 dark:text-orange-400">
           <Calendar size={12} /> Schedule a 30-Min Talk
         </span>
-        <span className="font-mono text-[0.6rem] text-stone-400">
-          PKT / Flexible
+        <span className="font-mono text-[0.58rem] text-stone-400">
+          Mon–Fri 8–11 PM · Sat–Sun 1–11 PM PKT
         </span>
       </div>
 
@@ -208,34 +328,78 @@ function ScheduleMeetCard({ defaultTopic }: { defaultTopic?: string }) {
         })}
       </div>
 
-      {/* Date & Time */}
-      <div className="mt-2.5 grid grid-cols-2 gap-2">
-        <label className="block">
+      {/* Calendly-style Day Picker (next 14 days) */}
+      <div className="mt-2.5">
+        <div className="flex items-center justify-between">
           <span className="font-mono text-[0.6rem] uppercase tracking-wider text-stone-400">
-            Date
+            Select Day
           </span>
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-stone-200 bg-stone-50 px-2 py-1 font-mono text-[0.7rem] text-stone-800 focus:border-orange-400 focus:outline-none dark:border-stone-800 dark:bg-stone-900 dark:text-stone-200"
-          />
-        </label>
-        <label className="block">
-          <span className="font-mono text-[0.6rem] uppercase tracking-wider text-stone-400">
-            Time
-          </span>
-          <input
-            type="time"
-            value={time}
-            onChange={(e) => setTime(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-stone-200 bg-stone-50 px-2 py-1 font-mono text-[0.7rem] text-stone-800 focus:border-orange-400 focus:outline-none dark:border-stone-800 dark:bg-stone-900 dark:text-stone-200"
-          />
-        </label>
+          {activeDay && (
+            <span className="font-mono text-[0.6rem] text-orange-600 dark:text-orange-400">
+              {activeDay.windowLabel}
+            </span>
+          )}
+        </div>
+        <div className="mt-1.5 flex gap-1.5 overflow-x-auto pb-1">
+          {days.map((day) => {
+            const isSelected = activeDay?.iso === day.iso;
+            return (
+              <button
+                key={day.iso}
+                type="button"
+                onClick={() => handleSelectDay(day)}
+                aria-pressed={isSelected}
+                className={`shrink-0 rounded-lg border px-2.5 py-1.5 font-mono text-[0.64rem] transition ${
+                  isSelected
+                    ? "border-orange-400 bg-orange-50 font-semibold text-orange-700 dark:border-orange-500 dark:bg-orange-950/60 dark:text-orange-300"
+                    : "border-stone-200 bg-stone-50 text-stone-600 hover:border-stone-300 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-400"
+                }`}
+              >
+                {day.shortLabel}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
+      {/* Available 30-Min Time Slots Only */}
+      {activeDay && (
+        <div className="mt-2">
+          <span className="font-mono text-[0.6rem] uppercase tracking-wider text-stone-400">
+            Available Slots (PKT · UTC+5)
+          </span>
+          <div className="mt-1.5 grid max-h-28 grid-cols-3 gap-1.5 overflow-y-auto pr-0.5">
+            {activeDay.slots.map((slot) => {
+              const isSelected = currentSlot.value === slot.value;
+              return (
+                <button
+                  key={slot.value}
+                  type="button"
+                  onClick={() => setSelectedSlot(slot.value)}
+                  aria-pressed={isSelected}
+                  className={`rounded-lg border px-2 py-1.5 font-mono text-[0.64rem] transition ${
+                    isSelected
+                      ? "border-orange-400 bg-orange-500 font-semibold text-white dark:border-orange-500 dark:bg-orange-500"
+                      : "border-stone-200 bg-stone-50 text-stone-700 hover:border-orange-300 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-300"
+                  }`}
+                >
+                  {slot.label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-1.5 font-mono text-[0.6rem] text-stone-500 dark:text-stone-400">
+            Selected:{" "}
+            <span className="font-semibold text-stone-700 dark:text-stone-200">
+              {dateLabel} · {currentSlot.label} PKT
+            </span>
+            {localHint ? ` (${localHint} your time)` : ""}
+          </p>
+        </div>
+      )}
+
       {/* Optional Name + Note */}
-      <div className="mt-2 grid gap-1.5">
+      <div className="mt-2.5 grid gap-1.5">
         <input
           type="text"
           value={name}
@@ -516,9 +680,17 @@ export default function PortfolioChatbot() {
           {/* Header */}
           <div className="flex items-center justify-between gap-2 border-b border-stone-200 bg-stone-50/90 px-4 py-3 dark:border-stone-800 dark:bg-stone-900/80">
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-orange-500 font-display text-xs font-bold text-white">
-                HF
-              </span>
+              <div className="relative shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/avatar.png"
+                  alt="Hassan Faisal"
+                  width={34}
+                  height={34}
+                  className="h-8 w-8 rounded-full border border-orange-300/80 object-cover dark:border-orange-700/80"
+                />
+                <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-stone-50 bg-emerald-500 dark:border-stone-900" />
+              </div>
               <div className="min-w-0">
                 <p className="truncate font-display text-sm font-bold text-stone-900 dark:text-stone-100">
                   Talk to Hassan

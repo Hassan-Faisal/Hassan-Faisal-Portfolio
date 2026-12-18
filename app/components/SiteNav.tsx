@@ -16,11 +16,18 @@ const navItems = [
 
 export default function SiteNav() {
   const [scrolled, setScrolled] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(navItems[0].id);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(docHeight > 0 ? Math.min(100, Math.max(0, (y / docHeight) * 100)) : 0);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -55,11 +62,16 @@ export default function SiteNav() {
       <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2.5 font-display text-base font-bold tracking-tight text-stone-900 dark:text-white"
+          className="group flex shrink-0 items-center gap-2.5 font-display text-base font-bold tracking-tight text-stone-900 dark:text-white"
         >
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-orange-500 text-sm font-bold text-white">
-            HF
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/avatar.png"
+            alt="Hassan Faisal"
+            width={34}
+            height={34}
+            className="h-8 w-8 rounded-full border border-orange-300/80 object-cover shadow-sm transition group-hover:scale-105 group-hover:border-orange-500 dark:border-orange-700/80"
+          />
           <span className="hidden sm:inline">Hassan Faisal</span>
         </Link>
 
@@ -121,6 +133,16 @@ export default function SiteNav() {
             Get in touch
           </a>
         </div>
+      </div>
+      {/* Subtle scroll progress hairline */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-transparent"
+      >
+        <div
+          className="h-full bg-gradient-to-r from-orange-500 to-amber-500 transition-[width] duration-100 ease-out"
+          style={{ width: `${progress}%` }}
+        />
       </div>
     </header>
   );

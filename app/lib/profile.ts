@@ -31,7 +31,7 @@ export const profile = {
   role: "Associate AI Engineer",
   company: "Deep Cognitive Solutions",
   location: "Lahore, Pakistan",
-  email: "iamhassanfaisal@gmail.com",
+  email: "hassan@hassanfaisal.com",
   phone: "(+92) 315 424 8614",
   phoneHref: "https://wa.me/+923154248614",
   linkedin: "https://www.linkedin.com/in/hassan-faisal",
@@ -39,8 +39,8 @@ export const profile = {
 };
 
 export const stats = [
-  { label: "Award", value: "Best Product & 2nd Place" },
-  { label: "Publications", value: "2 Conference Papers" },
+  { label: "Award", value: "Best Product & 2nd Place", href: "#award" },
+  { label: "Publications", value: "2 Conference Papers", href: "#publications" },
 ];
 
 export const publications = [
@@ -67,9 +67,12 @@ export const publications = [
   },
 ];
 
+import type { ProjectBlueprint } from "./architectures";
+
 export const projects = [
   {
     icon: Bot,
+    architectureId: "multi-agent" as ProjectBlueprint["id"],
     title: "Multi-Agent Support System",
     subtitle: "AI-Powered Customer Support",
     description:
@@ -90,10 +93,29 @@ export const projects = [
       "Docker",
     ],
     github: "https://github.com/Hassan-Faisal/multi-agent-support-system",
+    demo: "https://multi-agent-support-system.vercel.app",
+    screenshots: [
+      {
+        src: "/projects/multi-agent/chat-handoff.png",
+        alt: "Multi-Agent Support System chat showing Billing refunding a duplicate charge and handing off to Orders & shipping",
+        caption: "In-Turn Billing → Orders Handoff",
+      },
+      {
+        src: "/projects/multi-agent/staff-console.png",
+        alt: "Human-in-the-loop staff approval console with a $499 pending refund, open ticket, and audit activity log",
+        caption: "Human Approval Staff Console",
+      },
+      {
+        src: "/projects/multi-agent/chat-dark.png",
+        alt: "Multi-Agent Support System dark mode interface showing live orders and invoices sidebar",
+        caption: "Dark Mode & Account Context",
+      },
+    ],
     featured: true,
   },
   {
     icon: Zap,
+    architectureId: "whatsapp-assistant" as ProjectBlueprint["id"],
     featured: true,
     title: "AI WhatsApp Assistant",
     subtitle: "Small Business Automation",
@@ -111,8 +133,10 @@ export const projects = [
   },
   {
     icon: Network,
+    architectureId: "multi-chat" as ProjectBlueprint["id"],
     title: "Multi-Chat Support Platform",
     subtitle: "Multi-Tenant AI Chatbot",
+    visibility: "Private · Production",
     description:
       "A multi-tenant AI chatbot platform supporting concurrent customer sessions with intelligent routing and context-aware responses.",
     highlights: [
@@ -191,15 +215,16 @@ export const toolkit = [
 export const currentRole = {
   icon: BriefcaseBusiness,
   title: "Associate AI Engineer",
-  previousTitle: "Promoted from AI Apprentice",
+  previousTitle: "AI Apprentice",
+  promotionNote: "Promoted within 6 months",
   place: "Deep Cognitive Solutions",
   location: "Lahore, Pakistan",
   date: "Mar 2026 — Present",
+  startNote: "Started Mar 2026",
   points: [
     "Build AI-powered applications spanning multi-agent systems, RAG pipelines, and LLM integrations",
     "Develop Python automation workflows for business process optimization",
     "Implement and evaluate large-scale AI systems with modern paradigms",
-    "Promoted from AI Apprentice within 6 months based on delivery and impact",
   ],
 };
 
@@ -225,11 +250,11 @@ export const education = {
   credentials: [
     {
       label: "Degree",
-      url: "https://drive.google.com/file/d/1nCuOvgGHrzcMFf9bbTab_k4qDAEVboxs/view",
+      url: "https://drive.google.com/file/d/1WJCxyLvhU3s0FitMn8IyzwQtaG2zGlej/view?usp=sharing",
     },
     {
       label: "Transcript",
-      url: "https://drive.google.com/file/d/1Z12YQziOfs-GojE8qjh9VAGmukG7RF_C/view",
+      url: "https://drive.google.com/file/d/1vr3NuCTDwrL71Y5Hw3RSuequXQLjorqN/view?usp=sharing",
     },
   ],
 };

@@ -51,7 +51,7 @@ export const KNOWLEDGE_BASE: KnowledgeChunk[] = [
       "build",
     ],
     content:
-      "Hassan Faisal is an Award-Winning AI Engineer based in Lahore, Pakistan, currently serving as an Associate AI Engineer at Deep Cognitive Solutions. He is known for building AI systems that hold up in production — combining LangGraph multi-agent orchestration, hybrid RAG pipelines, deterministic business guardrails, and measurable evaluation suites rather than fragile prompt demos. Promoted from AI Apprentice within 6 months, winner of Best Product & 2nd Place Overall at Comeback Pakistan (selected among 65 of 1,000+ applicants as Technical Lead), and co-author of 2 peer-reviewed ICNGC 2025 ML conference papers.",
+      "Hassan Faisal is an AI Engineer based in Lahore, Pakistan, currently serving as an Associate AI Engineer at Deep Cognitive Solutions. He is known for building AI systems that hold up in production — combining LangGraph multi-agent orchestration, hybrid RAG pipelines, deterministic business guardrails, and measurable evaluation suites rather than fragile prompt demos. Promoted from AI Apprentice within 6 months, winner of Best Product & 2nd Place Overall at Comeback Pakistan (selected among 65 of 1,000+ applicants as Technical Lead), and co-author of 2 peer-reviewed ICNGC 2025 ML conference papers.",
     citation: { id: "profile-overview", label: "Overview", href: "#home" },
   },
   {
@@ -245,30 +245,6 @@ export const KNOWLEDGE_BASE: KnowledgeChunk[] = [
     },
   },
   {
-    id: "project-multi-chat",
-    title: "Multi-Chat Support Platform",
-    keywords: [
-      "multi-chat",
-      "multi-tenant",
-      "tenant",
-      "chatbot",
-      "platform",
-      "concurrent",
-      "sessions",
-      "private",
-      "production",
-      "vector",
-      "search",
-    ],
-    content:
-      "Multi-Chat Support Platform is a private production multi-tenant AI chatbot platform built with Python, FastAPI, LLMs, RAG, and Vector Search. It serves multiple client businesses from a single deployment with server-side tenant scoping, isolated concurrent conversation session management, intelligent query routing, and namespace-filtered vector retrieval for grounded responses.",
-    citation: {
-      id: "project-multi-chat",
-      label: "Multi-Chat Support Platform",
-      href: "#projects",
-    },
-  },
-  {
     id: "projects-resume-additional",
     title: "Additional Projects (Photogrammetry & Healthcare)",
     keywords: [
@@ -286,7 +262,7 @@ export const KNOWLEDGE_BASE: KnowledgeChunk[] = [
       "pinecone",
     ],
     content:
-      "Beyond the three featured portfolio systems, Hassan's resume also highlights an Automated Photogrammetric Processing Framework (Python, OpenDroneMap/WebODM, Docker — benchmarking reconstruction profiles for orthomosaics, DSMs, and DTMs) and a Healthcare Appointment Coordination System (FastAPI, ReactJS, PostgreSQL with JWT auth and role-based access control for patients, doctors, and admins).",
+      "Beyond the two featured portfolio systems, Hassan's resume also highlights an Automated Photogrammetric Processing Framework (Python, OpenDroneMap/WebODM, Docker — benchmarking reconstruction profiles for orthomosaics, DSMs, and DTMs) and a Healthcare Appointment Coordination System (FastAPI, ReactJS, PostgreSQL with JWT auth and role-based access control for patients, doctors, and admins).",
     citation: {
       id: "projects-resume-additional",
       label: "Resume PDF",

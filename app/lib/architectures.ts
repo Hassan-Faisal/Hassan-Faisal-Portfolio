@@ -17,7 +17,7 @@ export type ArchitectureStage = {
 };
 
 export type ProjectBlueprint = {
-  id: "multi-agent" | "whatsapp-assistant" | "multi-chat";
+  id: "multi-agent" | "whatsapp-assistant";
   codename: string;
   summary: string;
   metrics: { label: string; value: string }[];
@@ -227,85 +227,6 @@ export const projectBlueprints: Record<ProjectBlueprint["id"], ProjectBlueprint>
               guardrail:
                 "Domain boundary filtering and explicit policy fallback prevent off-policy speculation when a question isn't covered in business documents.",
               tags: ["ChromaDB", "Domain Boundary", "11 Policy Docs"],
-            },
-          ],
-        },
-      ],
-    },
-
-    "multi-chat": {
-      id: "multi-chat",
-      codename: "Multi-Tenant RAG Runtime · Concurrent Session Isolation",
-      summary:
-        "Single deployment serving multiple client businesses with strict tenant scoping across API routing, concurrent session memory, and vector retrieval.",
-      metrics: [
-        { label: "Deployment", value: "Multi-Tenant Single Stack" },
-        { label: "Runtime", value: "Async FastAPI + LLMs" },
-        { label: "Retrieval", value: "Tenant-Scoped Vector RAG" },
-        { label: "Visibility", value: "Private · Production" },
-      ],
-      stages: [
-        {
-          step: "01",
-          name: "Tenant Ingress",
-          nodes: [
-            {
-              id: "tenant-router",
-              label: "Tenant Resolution & Auth",
-              sub: "FastAPI Request Scoping",
-              accent: true,
-              modulePath: "Ingress Layer",
-              mechanism:
-                "Identifies the target business tenant per incoming chat request and binds tenant configuration, prompt persona, and knowledge namespace before any downstream processing.",
-              guardrail:
-                "Tenant context is resolved server-side at the API boundary so conversations from one business can never read or leak into another tenant's data.",
-              tags: ["Tenant Scoping", "Per-Tenant Config", "Async FastAPI"],
-            },
-          ],
-        },
-        {
-          step: "02",
-          name: "Concurrent Session & Routing",
-          nodes: [
-            {
-              id: "session-manager",
-              label: "Concurrent Session Manager",
-              sub: "Isolated Multi-Turn Context",
-              modulePath: "Session Layer",
-              mechanism:
-                "Maintains independent conversation state across high-concurrency customer chat sessions so parallel users per business receive coherent multi-turn replies.",
-              guardrail:
-                "Context window management bounds turn history per session to keep latency predictable and prevent cross-session state bleed.",
-              tags: ["Concurrent Sessions", "Turn Memory", "Bounded Context"],
-            },
-            {
-              id: "intent-routing",
-              label: "Intelligent Query Routing",
-              sub: "Direct vs. Grounded RAG Path",
-              accent: true,
-              modulePath: "Orchestration Layer",
-              mechanism:
-                "Routes customer queries to the appropriate response strategy — separating conversational turns from knowledge-grounded support lookups.",
-              guardrail:
-                "Graceful fallback responses handle low-confidence matches or ambiguous queries instead of fabricating business details.",
-              tags: ["Query Routing", "Low-Confidence Fallback", "Modular Handlers"],
-            },
-          ],
-        },
-        {
-          step: "03",
-          name: "Grounded Retrieval & Synthesis",
-          nodes: [
-            {
-              id: "tenant-rag",
-              label: "Tenant-Scoped Vector Search",
-              sub: "Namespace-Filtered RAG",
-              modulePath: "Retrieval Layer",
-              mechanism:
-                "Queries tenant-isolated vector indexes to retrieve relevant business documentation chunks and injects grounded context into the LLM generation pipeline.",
-              guardrail:
-                "Hard metadata/namespace filtering enforces tenant isolation at retrieval time so responses stay strictly grounded in the owning business's knowledge base.",
-              tags: ["Vector Search", "Namespace Isolation", "Grounded Replies"],
             },
           ],
         },

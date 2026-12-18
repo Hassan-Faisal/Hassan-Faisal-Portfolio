@@ -27,7 +27,7 @@ export const documents = {
 
 export const profile = {
   name: "Hassan Faisal",
-  title: "Award-Winning AI Engineer",
+  title: "AI Engineer",
   role: "Associate AI Engineer",
   company: "Deep Cognitive Solutions",
   location: "Lahore, Pakistan",
@@ -86,11 +86,12 @@ export const projects = [
     stack: [
       "LangGraph",
       "FastAPI",
+      "Gemini",
       "OpenAI",
       "PostgreSQL",
       "pgvector",
       "React",
-      "Docker",
+      "Vercel",
     ],
     github: "https://github.com/Hassan-Faisal/multi-agent-support-system",
     demo: "https://multi-agent-support-system.vercel.app",
@@ -131,22 +132,6 @@ export const projects = [
     github:
       "https://github.com/Hassan-Faisal/Small-Business-Automation-Project",
   },
-  {
-    icon: Network,
-    architectureId: "multi-chat" as ProjectBlueprint["id"],
-    title: "Multi-Chat Support Platform",
-    subtitle: "Multi-Tenant AI Chatbot",
-    visibility: "Private · Production",
-    description:
-      "A multi-tenant AI chatbot platform supporting concurrent customer sessions with intelligent routing and context-aware responses.",
-    highlights: [
-      "Multi-tenant architecture serving multiple businesses from a single deployment",
-      "Context-aware conversation management across concurrent sessions",
-      "Retrieval-Augmented Generation for grounded, accurate responses",
-    ],
-    stack: ["Python", "FastAPI", "LLMs", "RAG", "Vector Search"],
-    featured: true,
-  },
 ];
 
 export const capabilities = [
@@ -178,14 +163,22 @@ export const toolkit = [
     items: [
       "LangGraph",
       "LangChain",
+      "Gemini API",
       "OpenAI API",
-      "Prompt Engineering",
       "Agent Orchestration",
+      "Prompt Engineering",
     ],
   },
   {
     label: "Retrieval & Search",
-    items: ["RAG", "pgvector", "FAISS", "Chroma", "Embeddings", "Semantic Search"],
+    items: [
+      "Hybrid RAG (RRF)",
+      "pgvector",
+      "FAISS",
+      "Chroma",
+      "Embeddings",
+      "Semantic Search",
+    ],
   },
   {
     label: "ML & Deep Learning",
@@ -203,11 +196,14 @@ export const toolkit = [
     items: [
       "Python",
       "TypeScript",
+      "Next.js",
       "FastAPI",
       "PostgreSQL",
-      "Docker",
+      "SQLAlchemy",
       "React",
-      "Git",
+      "Tailwind CSS",
+      "Docker",
+      "Vercel",
     ],
   },
 ];

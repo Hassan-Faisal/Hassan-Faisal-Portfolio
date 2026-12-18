@@ -4,13 +4,14 @@ import {
   ExternalLink,
   FileText,
   Github,
-  Lock,
 } from "lucide-react";
 
 import SiteNav from "./components/SiteNav";
 import Reveal from "./components/Reveal";
 import AwardCard from "./components/AwardCard";
 import ContactSection from "./components/ContactSection";
+import CommandPalette from "./components/CommandPalette";
+import HeroSnapshotCard from "./components/HeroSnapshotCard";
 import ProjectArchitecture from "./components/ProjectArchitecture";
 import ProjectGallery from "./components/ProjectGallery";
 import PortfolioChatbot from "./components/PortfolioChatbot";
@@ -43,96 +44,105 @@ export default function HomePage() {
       {/* ---- HERO ---- */}
       <section
         id="home"
-        className="relative overflow-hidden px-5 pb-20 pt-32 sm:pt-40"
+        className="relative overflow-hidden px-5 pb-20 pt-28 sm:pb-24 sm:pt-36"
       >
         {/* Dot grid pattern */}
-        <div className="pointer-events-none absolute inset-0 opacity-[0.03] dark:opacity-[0.06]" style={{ backgroundImage: 'radial-gradient(circle, #f97316 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.03] dark:opacity-[0.06]"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle, #f97316 1px, transparent 1px)",
+            backgroundSize: "32px 32px",
+          }}
+        />
 
         {/* Floating gradient orbs */}
         <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-orange-400/10 blur-[100px] animate-float dark:bg-orange-500/15" />
         <div className="pointer-events-none absolute -right-32 top-20 h-80 w-80 rounded-full bg-amber-400/8 blur-[100px] animate-float-delayed dark:bg-amber-500/10" />
-        <div className="pointer-events-none absolute -bottom-20 left-1/3 h-64 w-64 rounded-full bg-orange-300/8 blur-[80px] animate-float-slow dark:bg-orange-600/10" />
 
         {/* Radial gradient overlay */}
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(249,115,22,0.08),transparent)] dark:bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(249,115,22,0.12),transparent)]" />
 
-        <div className="relative mx-auto max-w-4xl text-center">
-          <Reveal>
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-4 py-2 dark:border-orange-900 dark:bg-orange-950/50">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-orange-500" />
-              </span>
-              <span className="font-mono text-xs font-medium tracking-wide text-orange-700 dark:text-orange-400">
-                {profile.role} at {profile.company}
-              </span>
-            </div>
-          </Reveal>
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          {/* Left column: Value proposition + CTAs + Proof strip */}
+          <div className="text-left lg:col-span-7">
+            <Reveal>
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-orange-600 dark:text-orange-400">
+                Hassan Faisal · AI Engineer
+              </p>
+              <h1 className="mt-4 text-4xl font-bold leading-[1.06] tracking-tight text-stone-900 dark:text-white sm:text-5xl lg:text-[3.5rem]">
+                Building practical{" "}
+                <span className="text-gradient-animated">
+                  AI systems &amp; agents.
+                </span>
+              </h1>
+            </Reveal>
 
-          <Reveal delay={80}>
-            <h1 className="text-4xl font-bold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
-              {profile.title.split("AI Engineer")[0]}
-              <span className="text-gradient-animated">AI Engineer</span>
-            </h1>
-          </Reveal>
+            <Reveal delay={100}>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-stone-500 dark:text-stone-400 sm:text-lg">
+                {profile.bio}
+              </p>
+            </Reveal>
 
-          <Reveal delay={160}>
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-stone-500 dark:text-stone-400">
-              {profile.bio}
-            </p>
-          </Reveal>
-
-          <Reveal delay={240}>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <a href="#projects" className="btn-primary">
-                View my work <ArrowRight size={16} />
-              </a>
-              <a
-                href={documents.resume.href}
-                target="_blank"
-                rel="noreferrer"
-                data-ga-event="resume_click"
-                data-ga-location="hero"
-                className="btn-secondary"
-              >
-                <FileText size={16} /> Resume
-              </a>
-              <a
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noreferrer"
-                data-ga-event="social_click"
-                data-ga-label="github"
-                data-ga-location="hero"
-                className="btn-secondary"
-              >
-                <Github size={16} /> GitHub
-              </a>
-            </div>
-          </Reveal>
-
-          <Reveal delay={320}>
-            <div className="mx-auto mt-14 grid max-w-md grid-cols-2 gap-4 border-t border-stone-200 pt-8 dark:border-stone-800">
-              {stats.map(({ label, value, href }) => (
-                <a
-                  key={label}
-                  href={href}
-                  className="group rounded-xl px-3 py-2 text-center no-underline transition hover:bg-stone-50 dark:hover:bg-stone-900"
-                >
-                  <p className="font-mono text-[0.65rem] uppercase tracking-widest text-stone-400">
-                    {label}
-                  </p>
-                  <p className="mt-1.5 inline-flex items-center justify-center gap-1 text-sm font-semibold text-stone-800 transition group-hover:text-orange-600 dark:text-stone-200 dark:group-hover:text-orange-400">
-                    {value}
-                    <ArrowUpRight
-                      size={13}
-                      className="text-stone-300 transition group-hover:text-orange-500 dark:text-stone-600"
-                    />
-                  </p>
+            <Reveal delay={180}>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <a href="#projects" className="btn-primary">
+                  View my work <ArrowRight size={16} />
                 </a>
-              ))}
-            </div>
-          </Reveal>
+                <a
+                  href={documents.resume.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-ga-event="resume_click"
+                  data-ga-location="hero"
+                  className="btn-secondary"
+                >
+                  <FileText size={16} /> Resume
+                </a>
+                <a
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-ga-event="social_click"
+                  data-ga-label="github"
+                  data-ga-location="hero"
+                  className="btn-secondary"
+                >
+                  <Github size={16} /> GitHub
+                </a>
+              </div>
+            </Reveal>
+
+            <Reveal delay={260}>
+              <div className="mt-10 grid max-w-md grid-cols-2 gap-6 border-t border-stone-200 pt-6 dark:border-stone-800">
+                {stats.map(({ label, value, href }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    className="group rounded-xl py-1 no-underline transition"
+                  >
+                    <p className="font-mono text-[0.62rem] uppercase tracking-widest text-stone-400">
+                      {label}
+                    </p>
+                    <p className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-stone-800 transition group-hover:text-orange-600 dark:text-stone-200 dark:group-hover:text-orange-400 sm:text-sm">
+                      {value}
+                      <ArrowUpRight
+                        size={12}
+                        className="shrink-0 text-stone-300 transition group-hover:text-orange-500 dark:text-stone-600"
+                      />
+                    </p>
+                  </a>
+                ))}
+              </div>
+            </Reveal>
+          </div>
+
+          {/* Right column: Shipped Systems & Live Proof Card */}
+          <div className="lg:col-span-5">
+            <Reveal delay={160}>
+              <HeroSnapshotCard />
+            </Reveal>
+          </div>
         </div>
       </section>
 
@@ -154,7 +164,10 @@ export default function HomePage() {
                 const Icon = project.icon;
                 return (
                   <Reveal key={project.title} delay={i * 100}>
-                    <article className="card group overflow-hidden">
+                    <article
+                      id={project.architectureId}
+                      className="card group scroll-mt-24 overflow-hidden"
+                    >
                       <div className="p-7 sm:p-9">
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="flex items-center gap-3">
@@ -185,7 +198,7 @@ export default function HomePage() {
                                 <ArrowUpRight size={12} />
                               </a>
                             )}
-                            {project.github ? (
+                            {project.github && (
                               <a
                                 href={project.github}
                                 target="_blank"
@@ -198,13 +211,6 @@ export default function HomePage() {
                                 <Github size={13} /> Source
                                 <ExternalLink size={11} />
                               </a>
-                            ) : (
-                              "visibility" in project &&
-                              project.visibility && (
-                                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 py-1.5 font-mono text-xs text-stone-500 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-400">
-                                  <Lock size={12} /> {project.visibility}
-                                </span>
-                              )
                             )}
                           </div>
                         </div>
@@ -547,6 +553,7 @@ export default function HomePage() {
 
       <ContactSection />
       <PortfolioChatbot />
+      <CommandPalette />
     </main>
   );
 }

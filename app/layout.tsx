@@ -33,15 +33,14 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   title: {
-    default: "Hassan Faisal — Award-Winning AI Engineer",
+    default: "Hassan Faisal — AI Engineer",
     template: "%s | Hassan Faisal",
   },
   description:
-    "Award-winning AI Engineer building multi-agent systems, RAG pipelines, and automation. 2 published papers. Best Product Award at Comeback Pakistan.",
+    "AI Engineer building multi-agent systems, RAG pipelines, and automation. 2 published papers. Best Product Award at Comeback Pakistan.",
   keywords: [
     "Hassan Faisal",
     "AI Engineer",
-    "Award-Winning",
     "Multi-Agent Systems",
     "RAG",
     "LangGraph",
@@ -52,7 +51,7 @@ export const metadata: Metadata = {
   authors: [{ name: "Hassan Faisal", url: SITE_URL }],
   creator: "Hassan Faisal",
   openGraph: {
-    title: "Hassan Faisal — Award-Winning AI Engineer",
+    title: "Hassan Faisal — AI Engineer",
     description:
       "Multi-agent AI systems, RAG pipelines, and automation — built to reason, retrieve, and hold up in production.",
     url: SITE_URL,
@@ -62,7 +61,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Hassan Faisal — Award-Winning AI Engineer",
+    title: "Hassan Faisal — AI Engineer",
     description:
       "Multi-agent AI systems, RAG pipelines, and automation — built to reason, retrieve, and hold up in production.",
   },

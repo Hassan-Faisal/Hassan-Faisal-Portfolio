@@ -1,13 +1,21 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-export const alt = "Hassan Faisal — Award-Winning AI Engineer";
+export const alt = "Hassan Faisal — AI Engineer";
 export const size = {
   width: 1200,
   height: 630,
 };
 export const contentType = "image/png";
 
+function getAvatarDataUri(): string {
+  const buf = readFileSync(join(process.cwd(), "public", "avatar.png"));
+  return `data:image/png;base64,${buf.toString("base64")}`;
+}
+
 export default function OpenGraphImage() {
+  const avatarSrc = getAvatarDataUri();
   return new ImageResponse(
     (
       <div
@@ -60,23 +68,20 @@ export default function OpenGraphImage() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-            <div
+            <img
+              src={avatarSrc}
+              alt="Hassan Faisal"
+              width={56}
+              height={56}
               style={{
-                width: "48px",
-                height: "48px",
-                borderRadius: "12px",
-                background: "#f97316",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "22px",
-                fontWeight: 700,
-                color: "#ffffff",
-                letterSpacing: "-0.03em",
+                width: "56px",
+                height: "56px",
+                borderRadius: "9999px",
+                border: "3px solid #f97316",
+                objectFit: "cover",
+                background: "#ffffff",
               }}
-            >
-              HF
-            </div>
+            />
             <div
               style={{
                 fontSize: "24px",
@@ -134,7 +139,6 @@ export default function OpenGraphImage() {
               letterSpacing: "-0.03em",
             }}
           >
-            <span>Award-Winning&nbsp;</span>
             <span style={{ color: "#f97316" }}>AI Engineer</span>
           </div>
           <div

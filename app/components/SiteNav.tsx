@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 
 const navItems = [
@@ -89,6 +89,18 @@ export default function SiteNav() {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              window.dispatchEvent(new CustomEvent("open-command-palette"))
+            }
+            aria-label="Open quick command menu (Ctrl+K)"
+            title="Quick menu (Ctrl+K)"
+            className="hidden h-9 items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50/80 px-2.5 font-mono text-[0.68rem] text-stone-500 transition hover:border-orange-300 hover:text-orange-600 dark:border-stone-800 dark:bg-stone-900/80 dark:text-stone-400 dark:hover:border-orange-700 dark:hover:text-orange-400 sm:inline-flex"
+          >
+            <Search size={12} />
+            <kbd className="font-mono text-[0.62rem]">⌘K</kbd>
+          </button>
           <ThemeToggle />
           <a
             href="#contact"
